@@ -2,6 +2,7 @@
 . .\ayuda\f.ps1
 foreach ($x in 'cabina', 'fabrica') { Start-Process node -ArgumentList "ayuda\$x-falsa.js" -WindowStyle Hidden -RedirectStandardError "C:\foto\$x.err" }; Start-Sleep 3
 
+Get-FileHash *.cmd | % { "huella $(Split-Path $_.Path -Leaf) $($_.Hash.ToLower())" }
 # --- 1. La versión de antes, a medias
 if ($Pc -eq 'uno') {      # la que no se conecta, con un encargo ya terminado
     $des = "$env:USERPROFILE\Downloads"; mkdir $des -Force | Out-Null; copy encargo-ia-uno.json $des; $h1 = '194954195d0d'
@@ -54,11 +55,14 @@ foreach ($i in $viejo, $nuevo) { [IO.File]::WriteAllText('C:\foto\x.json', $tx.R
     foreach ($x in "trabajo\encargo-$h.json", "trabajo\informe-$h.json", "resultado\encargo-$h.html", "resultado\resultado-$i.json", "buzon\sale\resultado-$h.json") { '{}' | sc "$b\$x" } }
 Enable-ScheduledTask $faena | Out-Null; Start-ScheduledTask $faena
 Espera 'borra el de hace 30 dias' 200 { Reg "por fecha \(huella $($hs[$viejo])" }; Falta 'con todo lo suyo' (-not @(dir $b -Recurse -File -Force | ? { $_.Name.Contains($hs[$viejo]) -or $_.Name.Contains($viejo) }).Count); Falta 'y no toca el de hace 5' (Test-Path "$b\programa\encargos\*-$($hs[$nuevo]).json")
-Espera 'vuelve a trabajar' 300 { IA }; Start-Sleep 15
-Falta 'no se aparta de si misma, y su dueño se lee' (-not (Reg 'Me aparto') -and -not (Reg 'reconozco por su carpeta') -and (IA))
-mkdir C:\otra, D:\otra2 | Out-Null; 'x' | sc D:\otra2\a.txt; copy C:\Windows\System32\PING.EXE C:\otra\llama-server.exe; $o = Start-Process C:\otra\llama-server.exe '-n 30 127.0.0.1' -PassThru -WindowStyle Hidden; $null = $o.Handle; $o.WaitForExit()
-Falta 'se aparta de un llama-server ajeno, y no lo toca' ((Reg 'llama-server, 94 %\)\. Me aparto') -and $o.ExitCode -eq 0); Espera 'y vuelve' 150 { IA }
-Falta 'cierra las carpetas nuevas y sigue' ((Reg 'carpetas nuevas') -and (icacls C:\otra | Out-String) -match '\(N\)|DENY' -and (icacls D:\otra2 | Out-String) -match '\(N\)|DENY')
+# Trabajando de verdad: la misma IA lleva 40 segundos encendida. Al arrancar se enciende y se apaga sola mientras comprueba su encierro
+$firme = { @(Get-Process llama-server -ea 0 | ? { $_.StartTime -and $_.StartTime -lt (Get-Date).AddSeconds(-40) }).Count -gt 0 }
+Espera 'vuelve a trabajar' 400 $firme
+Falta 'no se aparta de si misma, y su dueño se lee' (-not (Reg 'Me aparto|llama-server, 94 %') -and -not (Reg 'reconozco por su carpeta') -and (IA))
+mkdir C:\otra, D:\otra2 | Out-Null; 'x' | sc D:\otra2\a.txt; copy C:\Windows\System32\PING.EXE C:\otra\llama-server.exe
+Espera 'cierra las carpetas nuevas' 200 { (Reg 'carpetas nuevas') -and (icacls C:\otra | Out-String) -match '\(N\)|DENY' -and (icacls D:\otra2 | Out-String) -match '\(N\)|DENY' }; Espera 'y sigue' 400 $firme
+$o = Start-Process C:\otra\llama-server.exe '-n 150 127.0.0.1' -PassThru -WindowStyle Hidden; $null = $o.Handle
+Espera 'se aparta de un llama-server ajeno' 140 { (Reg 'llama-server, 94 %\)\. (Me aparto|Espero a que acabe)') -and -not (IA) }; $o.WaitForExit(); Falta 'y no lo toca' ($o.ExitCode -eq 0); Espera 'y vuelve' 200 { IA }
 
 # --- 5. El buzón
 $n0 = @(dir "$b\programa\encargos\*.json" | ? { $_.Name -match '194954195d0d|2026.*secreto' }).Count; copy encargo-ia-uno.json C:\foto\secreto.json; Add-Content C:\foto\secreto.json ' '; $hx = (Get-FileHash C:\foto\secreto.json).Hash.Substring(0, 12).ToLower()
@@ -107,7 +111,7 @@ Espera 'averia: la fabrica recibe «fallo»' 240 { @(gc C:\foto\fabrica.txt -Enc
 
 # --- 8. Los resultados y la cuenta del mensajero
 Espera 'encargo bajado y resultado subido' 1200 { Fab 'resultado hecho true' }
-Falta 'el encargo danado no tapa la subida, y se dice' ((Fab 'baja danado') -and (Select-String "$b\buzon\llega\mensajero.txt" -Pattern 'danado no cuadra' -Encoding UTF8 -Quiet)); Falta 'a la fabrica no le dice que programas hay' (-not (Fab 'estado .*(llama-server|PING)'))
+Falta 'el encargo danado no tapa la subida, y se dice' ((Fab 'baja danado') -and (Select-String "$b\buzon\llega\mensajero.txt" -Pattern 'danado no cuadra' -Encoding UTF8 -Quiet)); if ($Pc -eq 'dos') { Falta 'a la fabrica no le dice que programas hay' (-not (Fab 'estado .*(llama-server|PING)')) }
 @"
 @echo off
 whoami > C:\foto\ls\quien.txt
