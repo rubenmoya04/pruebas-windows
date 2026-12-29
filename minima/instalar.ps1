@@ -243,10 +243,9 @@ function Da-De-Alta {      # la llave se hace aquí y a La Fábrica solo va su h
 function Crea-Usuario {      # no es administrador y no puede entrar en la pantalla, por la red ni por escritorio remoto. Se ve en la lista de usuarios de Windows
     $u = Get-LocalUser $QUIEN -ErrorAction SilentlyContinue
     if ($u -and $u.Description -ne $NOTA) { Para "ya hay un usuario $QUIEN que no es nuestro" }
-    if (-not $u) {
-        $a = New-Object byte[] 30; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($a)      # la contraseña no se enseña ni se guarda en ningún sitio: nadie la necesita
-        New-LocalUser $QUIEN -Password (ConvertTo-SecureString ('Aa1!' + [Convert]::ToBase64String($a)) -AsPlainText -Force) -Description $NOTA -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
-    }
+    # Contraseña nueva y al azar cada vez que se instala. Windows la pide una sola vez para dejar poner sus tareas. Vive en la memoria de esta ventana: no se enseña, no se escribe y nadie la vuelve a necesitar
+    $a = New-Object byte[] 30; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($a); $script:CLAVE = ConvertTo-SecureString ('Aa1!' + [Convert]::ToBase64String($a)) -AsPlainText -Force
+    if (-not $u) { New-LocalUser $QUIEN -Password $CLAVE -Description $NOTA -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null } else { Set-LocalUser $QUIEN -Password $CLAVE }
     Enable-LocalUser $QUIEN; $script:SID = (Get-LocalUser $QUIEN).SID.Value
     if (Get-LocalGroupMember -SID 'S-1-5-32-544' -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq $script:SID }) { Para 'el usuario nuevo sale como administrador' }
     Remove-ItemProperty $OCULTOS $QUIEN -ErrorAction SilentlyContinue      # la versión anterior lo escondía
@@ -329,13 +328,18 @@ function Escribe-Ajustes([string[]]$enteras, [int[]]$puertos) {
     $a = @{ discos = @(Raices | ForEach-Object { $_.Substring(0, 1) }); puertos = @($puertos); cerradas = @($enteras); raiz_de_windows = $DE_WINDOWS; prueba = $TESTIGO; router = $r }
     [IO.File]::WriteAllText("$BASE\programa\nuestro\ajustes.json", ($a | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
 }
-function Como-La-IA { New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$QUIEN" -LogonType S4U -RunLevel Limited }      # sin contraseña guardada y sin permisos de administrador
+function Pon-La-Suya($nombre, $t) {      # tarea de la IA: sin permisos de administrador y sin contraseña guardada (S4U). La orden normal de PowerShell no sabe ponerla para otro usuario, así que se le pide al Programador de tareas
+    $q = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$QUIEN" -LogonType S4U -RunLevel Limited; $t.Principal = $q
+    $s = New-Object -ComObject Schedule.Service; $s.Connect()
+    $null = $s.GetFolder('\').RegisterTask($nombre, (Export-ScheduledTask -InputObject $t), 6, "$env:COMPUTERNAME\$QUIEN", (New-Object Net.NetworkCredential '', $CLAVE).Password, 2)      # 6: crear o cambiar. 2: S4U, no guardar la contraseña
+    if ((Get-ScheduledTask $nombre).Principal.LogonType -ne 'S4U') { Unregister-ScheduledTask $nombre -Confirm:$false; Para "Windows no ha puesto «$nombre» como se le ha pedido" }
+}
 function Sin-Limite { New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew }
 function Al-Encender { (New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes 5)) }      # y cada 5 minutos por si se ha caído. Si ya está en marcha, Windows no abre otra
 function Comprueba {      # el propio usuario encerrado mira que no sale a internet, que no ve lo cerrado y que la gráfica le funciona
     $n = [guid]::NewGuid().ToString('N'); $f = "$BASE\trabajo\mira.json"; Remove-Item $f -Force -ErrorAction SilentlyContinue
     $a = New-ScheduledTaskAction -Execute $PY -Argument "-I -B -X utf8 `"$BASE\programa\nuestro\vigia.py`" `"$BASE`" --mira $n" -WorkingDirectory "$BASE\trabajo"
-    Register-ScheduledTask 'IaGrande comprueba' -Action $a -Settings (Sin-Limite) -Principal (Como-La-IA) -Force -Description 'Comprueba una vez el encierro de la IA. Se borra sola al acabar de instalar.' | Out-Null
+    Pon-La-Suya 'IaGrande comprueba' (New-ScheduledTask -Action $a -Settings (Sin-Limite) -Description 'Comprueba una vez el encierro de la IA. Se borra sola al acabar de instalar.')
     try {
         Start-ScheduledTask 'IaGrande comprueba'; $d = $null
         foreach ($v in 1..180) { Start-Sleep 1; $x = Get-Item -LiteralPath $f -ErrorAction SilentlyContinue; if ($x -and $x.Length -lt 100KB) { try { $d = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }; if ($d.vez -eq $n) { break }; $d = $null } }
@@ -350,7 +354,7 @@ function Pon-Tareas {
     $quien = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-19').Translate([Security.Principal.NTAccount]).Value
     Register-ScheduledTask $MENSAJERO -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Principal (New-ScheduledTaskPrincipal -UserId $quien -LogonType ServiceAccount -RunLevel Limited) -Force -Description "Lleva a La Fábrica cómo va la IA de este PC y trae sus encargos. No lleva IA y solo habla con La Fábrica. Se quita con QUITAR.cmd, en $BASE." | Out-Null
     $a = New-ScheduledTaskAction -Execute $PY -Argument "-I -B -X utf8 `"$BASE\programa\nuestro\vigia.py`" `"$BASE`"$(if ($Prueba) { ' --prueba' })" -WorkingDirectory "$BASE\trabajo"
-    Register-ScheduledTask $FAENA -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Principal (Como-La-IA) -Force -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE." | Out-Null
+    Pon-La-Suya $FAENA (New-ScheduledTask -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE."); $script:CLAVE = $null
     New-Item $FICHERO -Force | Out-Null
     foreach ($x in @('DisplayName', 'Trabajo (IA local de La Fábrica)'), @('Publisher', 'La Fábrica'), @('InstallLocation', $BASE), @('UninstallString', "`"$BASE\QUITAR.cmd`""), @('Comments', 'Analiza vídeos con una IA dentro de este PC. Se para con PARAR.cmd, en su carpeta.')) { New-ItemProperty $FICHERO $x[0] -Value $x[1] -Force | Out-Null }
     foreach ($x in 'NoModify', 'NoRepair') { New-ItemProperty $FICHERO $x -Value 1 -PropertyType DWord -Force | Out-Null }

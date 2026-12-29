@@ -1,6 +1,8 @@
 name: Prueba
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['minima/**', 'ayuda/m*.ps1', '.github/workflows/prueba.yml']
 permissions:
   contents: read
 concurrency: { group: "prueba-${{ github.sha }}", cancel-in-progress: false }
@@ -26,7 +28,7 @@ jobs:
       - name: Lo que se ha dicho
         if: failure()
         run: |
-          foreach ($f in @(dir C:\foto\n*.txt, C:\foto\n*.err, C:\foto\fabrica.txt, C:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.log, C:\IaGrande\trabajo\*.log, D:\IaGrande\buzon\llega\mensajero.txt -ea 0)) { "===== $($f.FullName)"; gc $f.FullName -Encoding UTF8 -Tail 40 }; exit 0
+          foreach ($f in @(dir C:\foto\n*.txt, C:\foto\n*.err, C:\foto\fabrica.txt, C:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.log, C:\IaGrande\trabajo\*.log, D:\IaGrande\buzon\llega\mensajero.txt, D:\IaGrande\resultado\registro.txt -ea 0)) { "===== $($f.FullName)"; gc $f.FullName -Encoding UTF8 -Tail 40 }; exit 0
       - name: Quitarla
         if: always()
         run: .\ayuda\m-quitar.ps1 ${{ matrix.caso }}
