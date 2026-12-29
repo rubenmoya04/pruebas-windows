@@ -1,0 +1,34 @@
+name: Prueba
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: { group: prueba, cancel-in-progress: true }
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        pc: [uno, dos]
+    runs-on: windows-latest
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Se lee bien
+        run: .\ayuda\sintaxis.ps1
+      - name: Preparar
+        run: .\ayuda\preparar.ps1 ${{ matrix.pc }}
+      - name: Todo seguido
+        run: .\ayuda\prueba.ps1 ${{ matrix.pc }}
+      - name: Lo que se ha dicho
+        if: always()
+        run: .\ayuda\dicho.ps1
+      - name: Quitarla
+        if: always()
+        run: .\ayuda\quitar.ps1 ${{ matrix.pc }}
