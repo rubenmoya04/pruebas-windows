@@ -10,16 +10,26 @@ if ($Pc -eq 'uno') {      # la que no se conecta, con un encargo ya terminado
     Espera 'la de antes termina su encargo' 1500 { @($guarda | ? { Test-Path $_ }).Count -eq 4 -or $v.HasExited }; Start-Sleep 5
     $env:Q4_CODIGO = 'abcd-efgh'; $q = Nueva n
 } else {      # la conectada, ya dada de alta
+    mkdir C:\foto2\dentro | Out-Null; Prepara "$PWD\dos-nueva.cmd" $como; $q = Abre $como n0 'C:\foto2\dentro'; Espera 'dentro de otra carpeta: acaba' 120 { $q.HasExited }; if (-not $q.HasExited) { Stop-Process $q.Id -Force }
+    Falta 'la rechaza y no deja nada' ((Select-String C:\foto\n0.txt -Pattern 'directa en el disco' -Quiet) -and -not @(dir C:\foto2\dentro -Force).Count -and -not @(Get-ScheduledTask "$de*" -ea 0).Count)
     mkdir $b | Out-Null; copy dos-antes.cmd "$b\ia-pc-casados.cmd"; $env:Q4_CODIGO = 'abcd-efgh'; Prepara "$b\ia-pc-casados.cmd" $antes; $v = Abre $antes v
     Espera 'la de antes esta dada de alta y trabaja' 1500 { ((Fab 'alta true') -and (IA)) -or $v.HasExited }; Start-Sleep 20
-    $ll = gc $llavero; $guarda = @(dir "$b\programa\encargos\*.json" | % { $_.FullName }); $env:Q4_CODIGO = ''; $q = Nueva n      # sin código: si lo pide, falla
+    $ll = gc $llavero; $guarda = @(dir "$b\programa\encargos\*.json" | % { $_.FullName }); $env:Q4_CODIGO = ''; Plan @{ trabaja = $false; hecha = $true }; $q = Nueva n      # sin código: si lo pide, falla
 }
 $sumas = ($guarda | % { (Get-FileHash $_).Hash }) -join ' '; "guardado: $(@($guarda).Count)"
 
 # --- 2. La nueva, encima
 Espera 'cierra la ventana de antes' 60 { $v.HasExited }
+if ($Pc -eq 'dos') {      # un encargo que la de antes ya había terminado, sin subirlo nunca. La fábrica lo tiene en su cola y ahora dice «para»
+    [IO.File]::WriteAllText('C:\foto\hecha.json', [IO.File]::ReadAllText("$PWD\encargo-ia-dos.json").Replace('prueba-2', 'hecha-1')); $hh = (Get-FileHash C:\foto\hecha.json).Hash.Substring(0, 12).ToLower()
+    $plantado = "$b\programa\encargos\20260102000000-$hh.json", "$b\trabajo\informe-$hh.json", "$b\trabajo\resultado-$hh.json"; copy C:\foto\hecha.json $plantado[0]
+    [IO.File]::WriteAllText($plantado[1], '{"encargo":"hecha-1","titulo":"Ya hecho","acabado":true,"hechos":1,"de":1}'); [IO.File]::WriteAllText($plantado[2], '{"formato":"resultado-ia-1","encargo":"hecha-1","estado":"hecho","textos":[]}')
+}
 Espera 'instala, acaba y se cierra sola' 900 { $q.HasExited }; Falta "con codigo cero ($($q.ExitCode))" ($q.ExitCode -eq 0); Falta 'lo dice' (Select-String C:\foto\n.txt -Pattern 'Trabaja sola' -Quiet)
 Falta 'lo que ya estaba hecho sigue igual' (@($guarda).Count -and $sumas -eq (($guarda | % { (Get-FileHash $_).Hash }) -join ' '))
+if ($Pc -eq 'dos') {
+    Espera 'lo terminado antes sube solo, aunque diga para' 240 { Fab 'resultado-previo hecho true' }; Falta 'y la IA sigue parada' (-not (IA)); "$b\programa\encargos\$hh.visto", "$b\buzon\llega\encargo-ia-$hh.json", $plantado | % { $_ } | % { del $_ -Force -ea 0 }; Plan @{}
+}
 if ($Pc -eq 'dos') { Falta 'no pide codigo otra vez y conserva su llave' ((gc $llavero) -eq $ll -and @(Select-String C:\foto\fabrica.txt -Pattern 'alta true').Count -eq 1); Falta 'el archivo abierto ya no esta en «nuevo»' (-not (Test-Path "$b\nuevo\ia-nueva.cmd")) }
 else { Falta 'alta: el codigo malo no y el bueno si' ((Fab 'alta false') -and (Fab 'alta true')) }
 $ll = gc $llavero; $ta = Get-ScheduledTask $faena; "$($ta.Actions[0].Execute) $($ta.Actions[0].Arguments)"; Falta 'la tarea: SYSTEM, al encender y cada minuto' ($ta.Principal.UserId -match 'SYSTEM|S-1-5-18' -and @($ta.Triggers).Count -eq 2 -and "$($ta.Triggers | % { $_.CimClass.CimClassName })" -match 'Boot')
@@ -61,6 +71,35 @@ Plan @{}; Espera 'SIGUE: vuelve sola' 150 { IA }
 $i = "$b\programa\nuestro\instalar.ps1"; powershell -NoProfile -ExecutionPolicy Bypass -File $i -Parar -Prueba; Falta 'PARAR.cmd la apaga' (-not (IA)); Start-Sleep 75; Falta 'y no vuelve sola' (-not (IA))
 Tumba; Start-Sleep 90; Falta 'ni aunque la tarea arranque de nuevo' (-not (IA) -and @(Servicio).Count -eq 1); powershell -NoProfile -ExecutionPolicy Bypass -File $i -Seguir -Prueba; Espera 'SEGUIR.cmd: vuelve' 240 { IA }
 Plan @{ corta = $true }; Espera 'red cortada: se apaga al caducar' 130 { -not (IA) }; Start-Sleep 20; Falta 'y sigue apagada' (-not (IA)); Plan @{}; Espera 'vuelve la red, y la IA' 200 { IA }
+
+# --- 6 bis. Con todo parado, ni otra persona de este PC ni el mensajero pueden tocar nada
+Get-ScheduledTask "$de*" | Disable-ScheduledTask | Out-Null; Get-ScheduledTask "$de*" | Stop-ScheduledTask -ea 0; Tumba; CimCmdlets\Get-CimInstance Win32_Process | ? { $_.CommandLine -match 'recadero' -and $_.ProcessId -ne $PID } | % { Stop-Process $_.ProcessId -Force -ea 0 }; Start-Sleep 3
+$pa = Split-Path $b -Leaf
+@"
+@echo off
+set R=C:\foto\ls\%1.txt
+whoami > %R%
+ren $b otra-$pa && echo MALO renombra >> %R%
+move $b $b-2 && echo MALO mueve >> %R%
+echo x> $b\programa\x.txt && echo MALO programa >> %R%
+echo x> $b\programa\nuestro\x.txt && echo MALO nuestro >> %R%
+echo x> $b\x.txt && echo MALO base >> %R%
+echo x>> $b\PARAR.cmd && echo MALO PARAR >> %R%
+echo x>> $b\programa\nuestro\instalar.ps1 && echo MALO instalar >> %R%
+ren $b\programa programa2 && echo MALO renombra programa >> %R%
+icacls $b /grant *S-1-1-0:F && echo MALO permisos >> %R%
+schtasks /change /tn "$faena" /tr cmd.exe && echo MALO cambia tarea >> %R%
+schtasks /change /tn "$faena" /enable && echo MALO enciende tarea >> %R%
+schtasks /run /tn "$faena" && echo MALO lanza tarea >> %R%
+schtasks /delete /tn "$faena" /f && echo MALO borra tarea >> %R%
+echo fin>> %R%
+"@ | sc C:\foto\fuera.cmd -Encoding ascii; icacls C:\foto\ls /grant '*S-1-5-32-545:(OI)(CI)M' '*S-1-5-19:(OI)(CI)M' /Q; icacls C:\foto\fuera.cmd /grant '*S-1-5-32-545:RX' '*S-1-5-19:RX' /Q
+$cl = ConvertTo-SecureString ('Aa1!' + [guid]::NewGuid().ToString('N').Substring(0, 20)) -AsPlainText -Force; New-LocalUser mirona -Password $cl | Out-Null; Add-LocalGroupMember -SID S-1-5-32-545 -Member mirona -ea 0
+Start-Process cmd.exe -ArgumentList '/d /c C:\foto\fuera.cmd persona' -Credential (New-Object pscredential ".\mirona", $cl) -WorkingDirectory C:\Windows\System32 -WindowStyle Hidden
+Espera 'lo intenta otra persona' 60 { Select-String C:\foto\ls\persona.txt -Pattern '^fin' -Quiet -ea 0 }; $r = Prueba-Fuera persona; $r[0]; Falta 'otra persona no puede tocar nada' ($r[-1] -eq $true -and "$r" -match 'mirona')
+Register-ScheduledTask probador2 -Action (New-ScheduledTaskAction -Execute cmd.exe -Argument '/d /c C:\foto\fuera.cmd mensajero') -Principal (New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\LOCAL SERVICE' -LogonType ServiceAccount) | Out-Null; Start-ScheduledTask probador2
+Espera 'lo intenta el mensajero' 60 { Select-String C:\foto\ls\mensajero.txt -Pattern '^fin' -Quiet -ea 0 }; $r = Prueba-Fuera mensajero; $r[0]; Falta 'el mensajero tampoco' ($r[-1] -eq $true)
+Falta 'la carpeta sigue en su sitio' (Test-Path "$b\programa\nuestro\instalar.ps1"); Get-ScheduledTask "$de*" | Enable-ScheduledTask | Out-Null; Espera 'encendidas otra vez, vuelve' 300 { IA }
 
 # --- 7. Una avería: lo cuenta, y al arreglarla sigue
 Disable-ScheduledTask $faena | Out-Null; Tumba; $l0 = @(gc C:\foto\fabrica.txt).Count; ren "$b\programa\motor\llama-server.exe" fuera.exe; Enable-ScheduledTask $faena | Out-Null; Start-ScheduledTask $faena

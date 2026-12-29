@@ -4,7 +4,7 @@ on:
     branches: [main]
 permissions:
   contents: read
-concurrency: { group: prueba, cancel-in-progress: true }
+concurrency: { group: "prueba-${{ github.sha }}", cancel-in-progress: false }
 jobs:
   windows:
     strategy:

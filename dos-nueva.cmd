@@ -3,7 +3,7 @@
 rem La IA del PC del casados, conectada con La Fabrica. Se abre con doble clic y pide permiso a Windows una vez. Es texto: se puede leer entero.
 set "Q4_YO=%~f0"
 rem El que lo abre apunta la huella en la propia orden: con el permiso ya dado, el archivo se bloquea, se comprueba y solo entonces se abre. Detrás del texto van los encargos, que son datos y no se abren aquí.
-powershell -NoProfile -Command "[byte[]]$a=[IO.File]::ReadAllBytes($env:Q4_YO); [byte[]]$b=[byte[]](239,187,191)+$a[0..(00246272-1)]; $f=Join-Path $env:TEMP 'ia-casados-sola.ps1'; [IO.File]::WriteAllBytes($f,$b); $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)); $o='$env:Q4_DE=''{2}''; $s=[IO.File]::Open(''{0}'',''Open'',''Read'',''Read''); if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)) -eq ''{1}'') {{ . ''{0}'' }} else {{ Write-Host ''El archivo ha cambiado por el camino. No lo abro. Avisa a Claude''; Start-Sleep 30 }}' -f $f.Replace('''',''''''),$h,$env:Q4_YO.Replace('''',''''''); try { Start-Process powershell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -Command \"'+$o+'\"') } catch { Remove-Item $f; Write-Host 'No se ha dado permiso. No he tocado nada.'; Start-Sleep 5 }"
+powershell -NoProfile -Command "[byte[]]$a=[IO.File]::ReadAllBytes($env:Q4_YO); [byte[]]$b=[byte[]](239,187,191)+$a[0..(00246691-1)]; $f=Join-Path $env:TEMP 'ia-casados-sola.ps1'; [IO.File]::WriteAllBytes($f,$b); $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)); $o='$env:Q4_DE=''{2}''; $s=[IO.File]::Open(''{0}'',''Open'',''Read'',''Read''); if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)) -eq ''{1}'') {{ . ''{0}'' }} else {{ Write-Host ''El archivo ha cambiado por el camino. No lo abro. Avisa a Claude''; Start-Sleep 30 }}' -f $f.Replace('''',''''''),$h,$env:Q4_YO.Replace('''',''''''); try { Start-Process powershell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -Command \"'+$o+'\"') } catch { Remove-Item $f; Write-Host 'No se ha dado permiso. No he tocado nada.'; Start-Sleep 5 }"
 exit /b
 #>
 # Pone una IA (Qwen3.5 9B con llama.cpp) en el PC del casados, encerrada: usuario propio sin administrador, sin internet y solo dentro de este PC.
@@ -1705,7 +1705,7 @@ $PIEZAS['material.json'] = @'
 {"id": "T12", "titulo": "Historia inventada 12", "clase": "historia", "texto": "The night guard loses three copper keys while nobody looks.\nThe night guard counts a green door behind the garden wall.\nOne clockmaker opens three copper keys after the storm.\nThe night guard returns a wet umbrella behind the garden wall.\nMy neighbour returns a green door while nobody looks.\nThe night guard measures the wooden ladder before sunrise.\nMy neighbour measures a green door after the storm.\nThe baker returns the smallest bell in the attic.\nA quiet gardener repairs a wet umbrella for the second time.\nThe old keeper opens an empty jar after the storm.\nThe librarian repairs the paper boat near the river.\nOne clockmaker loses a wet umbrella before sunrise.\nThe night guard returns three copper keys while nobody looks.\nThe baker loses the paper boat after the storm.\nA quiet gardener opens a wet umbrella before sunrise.\nOne clockmaker paints the paper boat in the attic.\nThe baker paints an empty jar while nobody looks.\nOne clockmaker repairs a wet umbrella while nobody looks.\nMy neighbour returns the smallest bell near the river.\nA tired sailor counts a green door behind the garden wall.\nThe baker returns a wet umbrella while nobody looks.\nA quiet gardener hides a wet umbrella near the river.\nThe old keeper loses the wooden ladder after the storm.\nThe librarian hides the smallest bell after the storm.\nThe night guard repairs a wet umbrella before sunrise.\nThe night guard repairs a wet umbrella in the attic.\nThe old keeper counts an empty jar after the storm.\nMy neighbour opens an empty jar after the storm.\nThe librarian measures a box of maps while nobody looks.\nThe old keeper repairs the paper boat behind the garden wall.\nOne clockmaker hides the paper boat for the second time.\nThe night guard opens the smallest bell before sunrise.\nThe old keeper loses a box of maps for the second time.\nThe baker hides three copper keys while nobody looks.\nThe night guard opens a wet umbrella in the attic.\nA quiet gardener returns an empty jar after the storm.\nOne clockmaker paints an empty jar while nobody looks.\nOne clockmaker loses a green door while nobody looks.\nThe librarian opens the smallest bell after the storm.\nA quiet gardener paints a wet umbrella before sunrise."}
 ]
 '@
-$TRAE = @(@(00246272, 505198, '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'), @(00751470, 48326, '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804')); $LARGO = 00799796
+$TRAE = @(@(00246691, 505198, '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'), @(00751889, 48326, '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804')); $LARGO = 00800215
 
 function Di([string]$t, [string]$color = 'Gray') {
     Write-Host $t -ForegroundColor $color
@@ -2280,6 +2280,7 @@ function Por-Que-No([string]$c) {      # vacío si la carpeta vale. Si no, el mo
     if ($c.Length -le 3) { return 'Eso es el disco entero. Crea dentro una carpeta nueva y elige esa.' }
     if ($c -notmatch '^[A-Za-z]:\\[A-Za-z0-9 ._\\-]+$' -or $c.Length -gt 90) { return 'El nombre, y los de las carpetas de encima, solo pueden llevar letras sin tildes ni eñes, números, espacios, puntos y guiones.' }
     if ($DE_WINDOWS -contains $c.Split('\')[1]) { return 'Ahí manda Windows (Escritorio, Documentos, Descargas y Archivos de programa también cuentan). Elige otro sitio del disco.' }
+    if (@($c.TrimEnd('\').Split('\')).Count -ne 2) { return 'Tiene que ser una carpeta directa en el disco, no dentro de otra.' }      # la de encima la podría cambiar de sitio cualquiera
     $d = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$($c.Substring(0, 2))'"
     if (-not $d -or $d.DriveType -ne 3 -or $d.FileSystem -ne 'NTFS') { return 'Tiene que estar en un disco de dentro del PC, no en un USB ni en la red.' }
     if ($d.FreeSpace -lt 12GB) { return 'En ese disco no quedan 12 GB libres.' }
@@ -2433,6 +2434,7 @@ function Pon-Ficha {      # en «Agregar o quitar programas», con lo que es de 
     foreach ($x in 'NoModify', 'NoRepair') { New-ItemProperty $FICHERO $x -Value 1 -PropertyType DWord -Force | Out-Null }
 }
 function Mira-Encima {      # lo que abre SYSTEM no puede estar donde otro pueda cambiarlo de sitio o darse permiso
+    if ((Split-Path $BASE).Length -ne 3) { Para 'mi carpeta tiene que estar directa en el disco, no dentro de otra. Avisa a Claude' }
     $p = Split-Path $BASE; $malos = 0x40 -bor 0x40000 -bor 0x80000 -bor 0x10000000      # borrar lo de dentro, cambiar permisos, hacerse dueño, o todo
     while ($p) {
         foreach ($r in (Get-Acl -LiteralPath $p).GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
@@ -2566,7 +2568,7 @@ function Todo {
         }
     }
     if (-not (Test-Path $PY) -or -not (Test-Path "$BASE\programa\motor\llama-server.exe")) { Para 'falta algún archivo del motor. Puede que el antivirus lo haya apartado: no lo toques y avisa a Claude' }
-    if (-not $Servicio) { Pon-Mensajero; Pon-Ficha; return }      # hasta aquí llega quien instala. Lo demás lo hace la tarea, sin ventana
+    if (-not $Servicio) { Pon-Mensajero; try { Publica } catch { Di "  Lo ya terminado lo subiré al empezar a trabajar: $_" Yellow }; Pon-Ficha; return }      # hasta aquí llega quien instala. Lo demás lo hace la tarea, sin ventana
 
     Di '3 de 6. Miro si la gráfica se ve desde su usuario.' Cyan
     Espera-Grafica; $r = Como-Usuario 'grafica' $PY "`"$corre`" grafica `"$BASE`"" 5
