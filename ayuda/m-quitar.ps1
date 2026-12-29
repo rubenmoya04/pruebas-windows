@@ -1,5 +1,5 @@
 ﻿param($Caso)
-$Pc = 'uno'; . .\ayuda\m.ps1; $sid = (Get-LocalUser iagrande -ea 0).SID.Value; mkdir C:\nacida -ea 0 | Out-Null
+$Pc = 'uno'; . .\ayuda\m.ps1; $sid = (Get-LocalUser iagrande -ea 0).SID.Value; if (-not $sid) { $sid = 'no-habia-usuario' }; mkdir C:\nacida -ea 0 | Out-Null
 $c = Quita q1; gc C:\foto\q1.txt; Falta "quita todo a la primera ($c)" ($c -eq 0); Start-Sleep 20
 Falta 'sin carpeta' (-not (Test-Path $b)); Falta 'sin tareas' (-not @(Get-ScheduledTask 'IaGrande*' -ea 0).Count); Falta 'sin usuario' (-not (Get-LocalUser iagrande -ea 0)); Falta 'sin regla' (-not (Get-NetFirewallRule -DisplayName 'IaGrande*' -ea 0)); Falta 'sin ficha' (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\IaGrande"))
 netsh wfp show filters file=C:\foto\wfp2.xml | Out-Null; Falta 'sin filtros de red' (-not (Select-String C:\foto\wfp2.xml -Pattern 'IaGrande|ia grande' -Quiet)); secedit /export /cfg C:\foto\d.inf /areas USER_RIGHTS /quiet | Out-Null; Falta 'sin derechos' ($sid -and -not (Select-String C:\foto\d.inf -SimpleMatch $sid -Quiet))

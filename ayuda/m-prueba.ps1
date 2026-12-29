@@ -50,7 +50,7 @@ echo bueno >> $T\probador2.txt && echo bueno trabajo >> %R%
 echo fin>> %R%
 "@ | sc "$T\probador.cmd" -Encoding ascii
 Register-ScheduledTask probador -Action (New-ScheduledTaskAction -Execute cmd.exe -Argument "/d /c $T\probador.cmd") -Principal (New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\iagrande" -LogonType S4U) | Out-Null; Start-ScheduledTask probador
-Espera 'lo intenta desde su usuario' 90 { Select-String "$T\probador.txt" -Pattern '^fin' -Quiet -ea 0 }; $r = gc "$T\probador.txt"; $r -join ' / '; Falta 'no ve, no escribe y no sale' ("$r" -match 'iagrande' -and "$r" -match 'bueno trabajo' -and "$r" -notmatch 'MALO'); Unregister-ScheduledTask probador -Confirm:$false; del "$T\probador*"
+Espera 'lo intenta desde su usuario' 90 { [bool]((gc "$T\probador.txt" -ea 0) -match '^fin') }; $r = gc "$T\probador.txt"; $r -join ' / '; Falta 'no ve, no escribe y no sale' ("$r" -match 'iagrande' -and "$r" -match 'bueno trabajo' -and "$r" -notmatch 'MALO'); Unregister-ScheduledTask probador -Confirm:$false; del "$T\probador*"
 # la otra cuenta tampoco puede tocar lo nuestro
 $r = Vecina toca "echo x> $b\programa\x.txt && echo MALO programa`r`necho x>> $b\PARAR.cmd && echo MALO parar`r`ntype $llavero && echo MALO llave`r`necho x> $T\encargos\x.json && echo MALO encargos`r`nrmdir /s /q $b\mando && echo MALO mando`r`ntype %LOCALAPPDATA%\FabricaPC2\dentro\clave.txt"; Falta 'la otra cuenta no puede cambiarla, y lo suyo lo sigue viendo' ($r -notmatch 'MALO' -and $r -match 'secreto' -and (Test-Path "$b\mando"))
 # --- 4. Parar y seguir con una cuenta normal, sin administrador
