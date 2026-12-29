@@ -351,8 +351,8 @@ function Comprueba {      # el propio usuario encerrado mira que no sale a inter
 }
 function Pon-Tareas {
     $m = "$BASE\programa\mensajero"; $a = New-ScheduledTaskAction -Execute $PY -Argument "-I -B -X utf8 `"$m\recadero.py`" `"$BASE\buzon`"" -WorkingDirectory $m
-    $quien = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-19').Translate([Security.Principal.NTAccount]).Value
-    Register-ScheduledTask $MENSAJERO -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Principal (New-ScheduledTaskPrincipal -UserId $quien -LogonType ServiceAccount -RunLevel Limited) -Force -Description "Lleva a La Fábrica cómo va la IA de este PC y trae sus encargos. No lleva IA y solo habla con La Fábrica. Se quita con QUITAR.cmd, en $BASE." | Out-Null
+    $local = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-19').Translate([Security.Principal.NTAccount]).Value
+    Register-ScheduledTask $MENSAJERO -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Principal (New-ScheduledTaskPrincipal -UserId $local -LogonType ServiceAccount -RunLevel Limited) -Force -Description "Lleva a La Fábrica cómo va la IA de este PC y trae sus encargos. No lleva IA y solo habla con La Fábrica. Se quita con QUITAR.cmd, en $BASE." | Out-Null
     $a = New-ScheduledTaskAction -Execute $PY -Argument "-I -B -X utf8 `"$BASE\programa\nuestro\vigia.py`" `"$BASE`"$(if ($Prueba) { ' --prueba' })" -WorkingDirectory "$BASE\trabajo"
     Pon-La-Suya $FAENA (New-ScheduledTask -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE."); $script:CLAVE = $null
     New-Item $FICHERO -Force | Out-Null
