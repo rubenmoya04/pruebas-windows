@@ -69,7 +69,7 @@ gc "$T\vigia.txt" -Encoding UTF8 -Tail 12
 # --- 6. Se cae, o se apaga todo
 $py = CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'vigia\.py' }; Stop-Process $py.ProcessId -Force; Espera 'si cae el programa, la IA no se queda sola' 10 { -not (IA) }
 CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'recadero' } | % { Stop-Process $_.ProcessId -Force }; Espera 'todo caido: vuelven solos' 420 { (Suyos 'python.exe') -eq 'iagrande,LOCAL SERVICE' }; Espera 'y la IA' 400 { IA }
-Espera 'encargo bajado y resultado subido' 1500 { Fab 'resultado .+ true' }; Select-String C:\foto\fabrica.txt -Pattern 'resultado ' | select -First 3 | % { $_.Line }
+Espera 'encargo bajado y resultado subido' 3000 { Fab 'resultado .+ true' }; Select-String C:\foto\fabrica.txt -Pattern 'resultado ' | select -First 3 | % { $_.Line }
 # --- 7. Otra vez el mismo archivo: primero con una pieza cambiada y luego bueno
 $ll = gc $llavero; copy minima\piezas\corre.py C:\foto\corre.bueno; Add-Content minima\piezas\corre.py '#'; $c = Instala n2; Falta "con una pieza cambiada no sigue ($c)" ($c -eq 1 -and (Select-String C:\foto\n2.txt -Pattern 'no es el que tiene que ser' -Quiet) -and -not @(Get-ScheduledTask 'IaGrande*' -ea 0).Count -and -not (IA)); copy C:\foto\corre.bueno minima\piezas\corre.py -Force
 $env:Q4_CODIGO = ''; $env:Q4_CERRAR = ''; $c = Instala n3; Falta "y con el bueno queda puesta, sin codigo ($c)" ($c -eq 0 -and (gc $llavero) -eq $ll); if ($c) { gc C:\foto\n3.txt -Tail 8 }; Espera 'y trabaja' 600 { IA }

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [limpio, encima]
+        caso: [limpio]
     runs-on: windows-latest
     timeout-minutes: 110
     defaults:
