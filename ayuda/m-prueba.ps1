@@ -61,7 +61,7 @@ Plan @{ trabaja = $false }; Espera 'PARA desde la fabrica' 100 { -not (IA) }; Pl
 # --- 5. Se aparta
 mkdir C:\otra\steamapps\common\juego | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\steamapps\common\juego\raro.exe; copy C:\Windows\System32\PING.EXE C:\otra\obs64.exe; copy C:\Windows\System32\PING.EXE C:\otra\cualquiera.exe
 function Ajeno($exe, $seg) { $o = Start-Process $exe "-n $seg 127.0.0.1" -PassThru -WindowStyle Hidden; $null = $o.Handle; $o }
-$x0 = @(Get-Process llama-server | % Id); $o = Ajeno C:\otra\cualquiera.exe 40; $o.WaitForExit(); Falta 'no se aparta de un programa cualquiera' (@(Get-Process llama-server -ea 0 | ? { $_.Id -in $x0 }).Count -gt 0)
+$x0 = @(gc "$T\vigia.txt" -Encoding UTF8).Count; $o = Ajeno C:\otra\cualquiera.exe 40; $o.WaitForExit(); Falta 'no se aparta de un programa cualquiera' (-not (@(gc "$T\vigia.txt" -Encoding UTF8 | select -Skip $x0) -match 'Me aparto|Parada')); Espera 'y sigue encendida' 60 { IA }
 $o = Ajeno C:\otra\steamapps\common\juego\raro.exe 40; Espera 'se aparta de un juego' 20 { -not (IA) }; $o.WaitForExit(); Falta 'sin tocarlo' ($o.ExitCode -eq 0); Espera 'y vuelve' 300 { IA }
 $o = Ajeno C:\otra\obs64.exe 40; Espera 'se aparta de un directo' 20 { -not (IA) }; $o.WaitForExit(); Espera 'y vuelve otra vez' 300 { IA }
 $o = Start-Process node -ArgumentList '-e "require(''net'').createServer().listen(8765);setTimeout(process.exit,40000)"' -PassThru -WindowStyle Hidden; Espera 'y del otro directo, por su puerto' 20 { -not (IA) }; $o.WaitForExit(); Espera 'y vuelve una vez mas' 300 { IA }
