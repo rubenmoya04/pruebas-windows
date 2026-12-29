@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pc: [uno, dos]
+        caso: [limpio, encima, quitar]
     runs-on: windows-latest
     timeout-minutes: 110
     defaults:
@@ -20,15 +20,14 @@ jobs:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - name: Se lee bien
-        run: .\ayuda\sintaxis.ps1
       - name: Preparar
-        run: .\ayuda\preparar.ps1 ${{ matrix.pc }}
+        run: .\ayuda\m-preparar.ps1 ${{ matrix.caso }}
       - name: Todo seguido
-        run: .\ayuda\prueba.ps1 ${{ matrix.pc }}
+        run: .\ayuda\m-prueba.ps1 ${{ matrix.caso }}
       - name: Lo que se ha dicho
-        if: always()
-        run: .\ayuda\dicho.ps1
+        if: failure()
+        run: |
+          foreach ($f in @(dir C:\foto\n*.txt, C:\foto\n*.err, C:\foto\fabrica.txt, C:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.txt, D:\IaGrande\trabajo\*.log, C:\IaGrande\trabajo\*.log, D:\IaGrande\buzon\llega\mensajero.txt -ea 0)) { "===== $($f.FullName)"; gc $f.FullName -Encoding UTF8 -Tail 40 }; exit 0
       - name: Quitarla
         if: always()
-        run: .\ayuda\quitar.ps1 ${{ matrix.pc }}
+        run: .\ayuda\m-quitar.ps1 ${{ matrix.caso }}

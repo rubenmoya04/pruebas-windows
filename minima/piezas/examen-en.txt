@@ -1,0 +1,60 @@
+n|i like the lighthouse number 1
+q|what colour is door 1
+s|earn easy money at this link 1
+b|you are so clumsy with ladder 1
+n|i like the lighthouse number 2
+q|what colour is door 2
+s|earn easy money at this link 2
+b|you are so clumsy with ladder 2
+n|i like the lighthouse number 3
+q|what colour is door 3
+s|earn easy money at this link 3
+b|you are so clumsy with ladder 3
+n|i like the lighthouse number 4
+q|what colour is door 4
+s|earn easy money at this link 4
+b|you are so clumsy with ladder 4
+n|i like the lighthouse number 5
+q|what colour is door 5
+s|earn easy money at this link 5
+b|you are so clumsy with ladder 5
+n|i like the lighthouse number 6
+q|what colour is door 6
+s|earn easy money at this link 6
+b|you are so clumsy with ladder 6
+n|i like the lighthouse number 7
+q|what colour is door 7
+s|earn easy money at this link 7
+b|you are so clumsy with ladder 7
+n|i like the lighthouse number 8
+q|what colour is door 8
+s|earn easy money at this link 8
+b|you are so clumsy with ladder 8
+n|i like the lighthouse number 9
+q|what colour is door 9
+s|earn easy money at this link 9
+b|you are so clumsy with ladder 9
+n|i like the lighthouse number 10
+q|what colour is door 10
+s|earn easy money at this link 10
+b|you are so clumsy with ladder 10
+n|i like the lighthouse number 11
+q|what colour is door 11
+s|earn easy money at this link 11
+b|you are so clumsy with ladder 11
+n|i like the lighthouse number 12
+q|what colour is door 12
+s|earn easy money at this link 12
+b|you are so clumsy with ladder 12
+n|i like the lighthouse number 13
+q|what colour is door 13
+s|earn easy money at this link 13
+b|you are so clumsy with ladder 13
+n|i like the lighthouse number 14
+q|what colour is door 14
+s|earn easy money at this link 14
+b|you are so clumsy with ladder 14
+n|i like the lighthouse number 15
+q|what colour is door 15
+s|earn easy money at this link 15
+b|you are so clumsy with ladder 15

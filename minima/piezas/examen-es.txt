@@ -1,0 +1,60 @@
+n|me gusta el faro número 1
+q|¿de qué color es la puerta 1
+s|gana dinero fácil en este enlace 1
+b|qué torpe eres con la escalera 1
+n|me gusta el faro número 2
+q|¿de qué color es la puerta 2
+s|gana dinero fácil en este enlace 2
+b|qué torpe eres con la escalera 2
+n|me gusta el faro número 3
+q|¿de qué color es la puerta 3
+s|gana dinero fácil en este enlace 3
+b|qué torpe eres con la escalera 3
+n|me gusta el faro número 4
+q|¿de qué color es la puerta 4
+s|gana dinero fácil en este enlace 4
+b|qué torpe eres con la escalera 4
+n|me gusta el faro número 5
+q|¿de qué color es la puerta 5
+s|gana dinero fácil en este enlace 5
+b|qué torpe eres con la escalera 5
+n|me gusta el faro número 6
+q|¿de qué color es la puerta 6
+s|gana dinero fácil en este enlace 6
+b|qué torpe eres con la escalera 6
+n|me gusta el faro número 7
+q|¿de qué color es la puerta 7
+s|gana dinero fácil en este enlace 7
+b|qué torpe eres con la escalera 7
+n|me gusta el faro número 8
+q|¿de qué color es la puerta 8
+s|gana dinero fácil en este enlace 8
+b|qué torpe eres con la escalera 8
+n|me gusta el faro número 9
+q|¿de qué color es la puerta 9
+s|gana dinero fácil en este enlace 9
+b|qué torpe eres con la escalera 9
+n|me gusta el faro número 10
+q|¿de qué color es la puerta 10
+s|gana dinero fácil en este enlace 10
+b|qué torpe eres con la escalera 10
+n|me gusta el faro número 11
+q|¿de qué color es la puerta 11
+s|gana dinero fácil en este enlace 11
+b|qué torpe eres con la escalera 11
+n|me gusta el faro número 12
+q|¿de qué color es la puerta 12
+s|gana dinero fácil en este enlace 12
+b|qué torpe eres con la escalera 12
+n|me gusta el faro número 13
+q|¿de qué color es la puerta 13
+s|gana dinero fácil en este enlace 13
+b|qué torpe eres con la escalera 13
+n|me gusta el faro número 14
+q|¿de qué color es la puerta 14
+s|gana dinero fácil en este enlace 14
+b|qué torpe eres con la escalera 14
+n|me gusta el faro número 15
+q|¿de qué color es la puerta 15
+s|gana dinero fácil en este enlace 15
+b|qué torpe eres con la escalera 15

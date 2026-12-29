@@ -1,0 +1,30 @@
+[
+ {
+  "nombre": "Tarea 1",
+  "tope": 900,
+  "temperatura": 0.8,
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Write 10 opening lines about a lighthouse, one per line, numbered. At most 12 words each."
+ },
+ {
+  "nombre": "Tarea 2",
+  "tope": 900,
+  "temperatura": 0.8,
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Write 10 opening lines about a lighthouse, one per line, numbered. At most 12 words each."
+ },
+ {
+  "nombre": "Tarea 3",
+  "tope": 900,
+  "temperatura": 0.8,
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Write 10 opening lines about a lighthouse, one per line, numbered. At most 12 words each."
+ },
+ {
+  "nombre": "Tarea 4",
+  "tope": 900,
+  "temperatura": 0.8,
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Write 10 opening lines about a lighthouse, one per line, numbered. At most 12 words each."
+ }
+]

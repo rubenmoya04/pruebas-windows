@@ -1,0 +1,102 @@
+[
+ {
+  "nombre": "Canal 1",
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Topic: {tema}.\nPlan one short invented scene about it, in five lines.",
+  "juez": "Judge: is it clear and does it stay on the topic?",
+  "temas": [
+   "a green door 1",
+   "the paper boat 1",
+   "three copper keys 1",
+   "an empty jar 1",
+   "the wooden ladder 1",
+   "a box of maps 1",
+   "the smallest bell 1",
+   "a wet umbrella 1",
+   "before sunrise 1",
+   "behind the garden wall 1",
+   "while nobody looks 1",
+   "for the second time 1"
+  ]
+ },
+ {
+  "nombre": "Canal 2",
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Topic: {tema}.\nPlan one short invented scene about it, in five lines.",
+  "juez": "Judge: is it clear and does it stay on the topic?",
+  "temas": [
+   "a green door 2",
+   "the paper boat 2",
+   "three copper keys 2",
+   "an empty jar 2",
+   "the wooden ladder 2",
+   "a box of maps 2",
+   "the smallest bell 2",
+   "a wet umbrella 2",
+   "before sunrise 2",
+   "behind the garden wall 2",
+   "while nobody looks 2",
+   "for the second time 2"
+  ]
+ },
+ {
+  "nombre": "Canal 3",
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Topic: {tema}.\nPlan one short invented scene about it, in five lines.",
+  "juez": "Judge: is it clear and does it stay on the topic?",
+  "temas": [
+   "a green door 3",
+   "the paper boat 3",
+   "three copper keys 3",
+   "an empty jar 3",
+   "the wooden ladder 3",
+   "a box of maps 3",
+   "the smallest bell 3",
+   "a wet umbrella 3",
+   "before sunrise 3",
+   "behind the garden wall 3",
+   "while nobody looks 3",
+   "for the second time 3"
+  ]
+ },
+ {
+  "nombre": "Canal 4",
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Topic: {tema}.\nPlan one short invented scene about it, in five lines.",
+  "juez": "Judge: is it clear and does it stay on the topic?",
+  "temas": [
+   "a green door 4",
+   "the paper boat 4",
+   "three copper keys 4",
+   "an empty jar 4",
+   "the wooden ladder 4",
+   "a box of maps 4",
+   "the smallest bell 4",
+   "a wet umbrella 4",
+   "before sunrise 4",
+   "behind the garden wall 4",
+   "while nobody looks 4",
+   "for the second time 4"
+  ]
+ },
+ {
+  "nombre": "Canal 5",
+  "sistema": "You are a careful editor of short invented stories. You only use what is in the text you are given and you never invent facts, figures or names.",
+  "encargo": "Topic: {tema}.\nPlan one short invented scene about it, in five lines.",
+  "juez": "Judge: is it clear and does it stay on the topic?",
+  "temas": [
+   "a green door 5",
+   "the paper boat 5",
+   "three copper keys 5",
+   "an empty jar 5",
+   "the wooden ladder 5",
+   "a box of maps 5",
+   "the smallest bell 5",
+   "a wet umbrella 5",
+   "before sunrise 5",
+   "behind the garden wall 5",
+   "while nobody looks 5",
+   "for the second time 5"
+  ]
+ }
+]

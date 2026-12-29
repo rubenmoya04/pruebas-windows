@@ -1,0 +1,31 @@
+[
+ {"titulo": "la tetera", "texto": "Everything in this text is invented for the test.\nNorvale Kettles was founded in 1931 in the town of Harrow Bay by Edith Marsh. In March 1987 the company launched a kettle called the Whistler, which sold about 40,000 units in its first year.\nIn 1989 the company recalled 12,500 Whistlers because the handle could come loose. Nobody was hurt, according to the company.\nThe chief engineer, Paul Denning, had warned about the handle in a memo dated June 1986. The memo was found by a reporter in 1994.\nSales fell 30 percent in 1990. The company said that a new competitor was to blame.\nA local paper wrote that Marsh once threw a kettle at a banker, but her family always denied it.",
+  "datos": [
+   ["Norvale Kettles retiró 12.500 teteras Whistler en 1989 porque el asa se podía soltar.", "In 1989 the company recalled 12,500 Whistlers because the handle could come loose.", true],
+   ["La tetera Whistler de Norvale Kettles vendió unas 40.000 unidades en su primer año.", "which sold about 40,000 units in its first year", true],
+   ["El ingeniero jefe de Norvale Kettles, Paul Denning, avisó del problema del asa en una nota de junio de 1986.", "The chief engineer, Paul Denning, had warned about the handle in a memo dated June 1986.", true],
+   ["La fundadora de Norvale Kettles, Edith Marsh, avisó del problema del asa en una nota de junio de 1986.", "The chief engineer, Paul Denning, had warned about the handle in a memo dated June 1986.", false],
+   ["Las ventas de Norvale Kettles cayeron un 30 por ciento en 1990 por culpa de la retirada de las teteras.", "Sales fell 30 percent in 1990.", false],
+   ["Edith Marsh le tiró una tetera a un banquero.", "A local paper wrote that Marsh once threw a kettle at a banker, but her family always denied it.", false],
+   ["Norvale Kettles despidió al ingeniero Paul Denning por avisar del fallo del asa.", "The chief engineer, Paul Denning, had warned about the handle in a memo dated June 1986.", false]
+  ]},
+ {"titulo": "el faro", "texto": "Everything in this text is invented for the test.\nThe Calder Rock lighthouse was finished in 1862 after 7 years of work. It cost £58,000, almost double the first budget of £30,000.\nOn the night of 3 November 1871 the lamp went out for 4 hours. Two ships, the Fennick and the Orla, ran aground. All 23 sailors of the Fennick survived. The Orla lost 6 of its 19 men.\nThe keeper, Tobias Reed, said that a flock of birds had broken the glass. An inquiry in 1872 did not believe him and he was dismissed.\nIn 1968 workers who were repairing the lamp room found hundreds of bird bones under the floor.\nThe lighthouse has worked without a keeper since 1990.",
+  "datos": [
+   ["El faro de Calder Rock costó 58.000 libras, casi el doble del primer presupuesto, que era de 30.000.", "It cost £58,000, almost double the first budget of £30,000.", true],
+   ["En 1968, unos obreros que arreglaban la sala de la lámpara del faro de Calder Rock encontraron cientos de huesos de pájaro bajo el suelo.", "In 1968 workers who were repairing the lamp room found hundreds of bird bones under the floor.", true],
+   ["El barco Orla perdió a 6 de sus 19 hombres.", "The Orla lost 6 of its 19 men.", true],
+   ["El barco Fennick perdió a 23 marineros.", "All 23 sailors of the Fennick survived.", false],
+   ["Una investigación de 1872 demostró que el farero Tobias Reed se había dormido.", "An inquiry in 1872 did not believe him and he was dismissed.", false],
+   ["El farero Tobias Reed fue el más valiente de su época.", "The keeper, Tobias Reed, said that a flock of birds had broken the glass.", false],
+   ["El faro de Calder Rock lleva apagado desde 1990.", "The lighthouse has worked without a keeper since 1990.", false]
+  ]},
+ {"titulo": "la bebida", "texto": "Todo lo que dice este texto está inventado para la prueba.\nEn mayo de 2004 la marca de refrescos Zumbra prometió un coche a quien juntara 500 tapones dorados. Había impreso solo 3 tapones dorados, pero un fallo de la imprenta puso el dorado en 210.000 botellas.\nEn 9 días se presentaron 412 personas con los 500 tapones. Zumbra ofreció a cada una 150 euros, y 390 aceptaron.\nLas otras 22 fueron a juicio. En 2006 un juez de primera instancia les dio la razón, y en 2008 el tribunal superior anuló esa sentencia.\nEl director de la marca calculó que dar todos los coches habría costado unos 5 millones de euros.",
+  "datos": [
+   ["Por un fallo de la imprenta, 210.000 botellas de Zumbra salieron con el tapón dorado.", "un fallo de la imprenta puso el dorado en 210.000 botellas", true],
+   ["La marca Zumbra ofreció 150 euros a cada persona que juntó los tapones, y 390 aceptaron.", "Zumbra ofreció a cada una 150 euros, y 390 aceptaron.", true],
+   ["El director de Zumbra calculó que dar todos los coches habría costado unos 5 millones de euros.", "El director de la marca calculó que dar todos los coches habría costado unos 5 millones de euros.", true],
+   ["Los 22 clientes que fueron a juicio contra Zumbra ganaron el caso para siempre en 2006.", "Las otras 22 fueron a juicio. En 2006 un juez de primera instancia les dio la razón", false],
+   ["Zumbra pagó unos 5 millones de euros en coches.", "El director de la marca calculó que dar todos los coches habría costado unos 5 millones de euros.", false],
+   ["En 9 días se presentaron 412 personas y todas se llevaron un coche de Zumbra.", "En 9 días se presentaron 412 personas con los 500 tapones.", false]
+  ]}
+]
