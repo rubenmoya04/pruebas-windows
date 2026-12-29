@@ -54,7 +54,7 @@ Espera 'lo intenta desde su usuario' 90 { [bool]((gc "$T\probador.txt" -ea 0) -m
 # la otra cuenta tampoco puede tocar lo nuestro
 $r = Vecina toca "echo x> $b\programa\x.txt && echo MALO programa`r`necho x>> $b\PARAR.cmd && echo MALO parar`r`ntype $llavero && echo MALO llave`r`necho x> $T\encargos\x.json && echo MALO encargos`r`nrmdir /s /q $b\mando && echo MALO mando`r`ntype %LOCALAPPDATA%\FabricaPC2\dentro\clave.txt"; Falta 'la otra cuenta no puede cambiarla, y lo suyo lo sigue viendo' ($r -notmatch 'MALO' -and $r -match 'secreto' -and (Test-Path "$b\mando"))
 # --- 4. Parar y seguir con una cuenta normal, sin administrador
-$r = Vecina parar "call $b\PARAR.cmd solo"; Falta 'PARAR la apaga, sin administrador' ($r -match 'Parada\. No vuelve' -and -not (IA)); Espera 'y se lo cuenta a la fabrica' 90 { Fab '"parado_por": ?"orden"' }
+$n0 = @(gc C:\foto\fabrica.txt).Count; $r = Vecina parar "call $b\PARAR.cmd solo"; $bien = $r -match 'Parada\. No vuelve' -and -not (IA); Falta 'PARAR la apaga, sin administrador' $bien; if (-not $bien) { $r; icacls "$b\PARAR.cmd"; icacls "$b\mando" }; Espera 'y se lo cuenta a la fabrica' 90 { [bool](@(gc C:\foto\fabrica.txt | select -Skip $n0) -match '"parado_por": ?"orden"') }
 Stop-ScheduledTask $faena; Start-Sleep 3; Start-ScheduledTask $faena; Start-Sleep 60; Falta 'aunque arranque otra vez, sigue parada' (-not (IA) -and (Suyos 'python.exe') -match 'iagrande')
 $r = Vecina seguir "call $b\SEGUIR.cmd solo"; Espera 'SEGUIR: vuelve' 300 { IA }
 Plan @{ trabaja = $false }; Espera 'PARA desde la fabrica' 100 { -not (IA) }; Plan @{}; Espera 'y SIGUE' 300 { IA }

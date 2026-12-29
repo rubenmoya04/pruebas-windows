@@ -214,6 +214,7 @@ function Da-Permisos {
     foreach ($c in 'programa', 'modelo') { Permiso "$BASE\$c" "${yo}:(OI)(CI)RX" }
     Permiso "$BASE\trabajo" "${yo}:(OI)(CI)M"
     Permiso "$BASE\mando" "${yo}:(OI)(CI)RX", "${gente}:(RX,WD)"; Permiso "$BASE\mando" "${gente}:(OI)(IO)M"      # PARAR y SEGUIR, sin administrador
+    foreach ($x in 'PARAR', 'SEGUIR', 'QUITAR') { Permiso "$BASE\$x.cmd" "${gente}:(RX)" }      # al moverlos de sitio se quedaban con los permisos de antes, y nadie sin administrador podía abrirlos
     Permiso "$BASE\resultado" "${gente}:(OI)(CI)RX"
     Permiso "$BASE\buzon" "${yo}:(RX)", "${ls}:(RX)"
     Permiso "$BASE\buzon\llega" "${ls}:(RX,WD)", "${ls}:(OI)(IO)M"; Permiso "$BASE\buzon\llega" "${yo}:(OI)(CI)RX"
@@ -391,6 +392,7 @@ function Todo {
     foreach ($m in $MODELOS) { Baja "$H/$($m[0])" "$BASE\modelo\$(Split-Path $m[0] -Leaf)" $m[1] }
     Trae-Lo-Hecho; Da-Permisos; Cierra-Carpetas $enteras; Escribe-Ajustes $CERRADAS $puertos
     Di '5 de 6. Compruebo el encierro y la gráfica desde su usuario.' Cyan; Comprueba
+    Remove-Item "$BASE\trabajo\arranques.json", "$BASE\trabajo\caida.txt" -Force -ErrorAction SilentlyContinue      # recién instalada, las caídas de antes no cuentan
     Di '6 de 6. La dejo puesta.' Cyan; Pon-Tareas
 }
 
