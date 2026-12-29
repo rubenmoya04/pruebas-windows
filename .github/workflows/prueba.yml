@@ -1,7 +1,6 @@
 name: Prueba
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency: { group: "prueba-${{ github.sha }}", cancel-in-progress: false }

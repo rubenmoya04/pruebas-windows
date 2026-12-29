@@ -1,0 +1,15 @@
+name: Tarea sin contrasena
+on:
+  push:
+    branches: [main]
+    paths: [ayuda/s4u.ps1]
+permissions: { contents: read }
+jobs:
+  s4u:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - shell: powershell
+        run: .\ayuda\s4u.ps1
