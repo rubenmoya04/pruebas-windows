@@ -8,16 +8,18 @@ if ($Pc -eq 'uno') {      # la que no se conecta, con un encargo ya terminado
     $des = "$env:USERPROFILE\Downloads"; mkdir $des -Force | Out-Null; copy encargo-ia-uno.json $des; $h1 = '194954195d0d'
     Prepara "$PWD\uno-antes.cmd" $antes; $v = Abre $antes v
     $guarda = "$b\resultado\encargo-$h1.html", "$b\resultado\resultado-prueba-1.json", "$T\informe-$h1.json", "$T\leidos.json"
-    Espera 'la de antes termina su encargo' 1500 { @($guarda | ? { Test-Path $_ }).Count -eq 4 -or $v.HasExited }; Start-Sleep 5
+    Espera 'la de antes termina su encargo' 2400 { (@($guarda | ? { Test-Path $_ }).Count -eq 4 -and (Select-String $guarda[2] -Pattern '"acabado": ?true' -Quiet)) -or $v.HasExited }; Start-Sleep 15
     $env:Q4_CODIGO = 'abcd-efgh'; $q = Nueva n
 } else {      # la conectada, ya dada de alta
     mkdir C:\foto2\dentro | Out-Null; Prepara "$PWD\dos-nueva.cmd" $como; $q = Abre $como n0 'C:\foto2\dentro'; Espera 'dentro de otra carpeta: acaba' 120 { $q.HasExited }; if (-not $q.HasExited) { Stop-Process $q.Id -Force }
     Falta 'la rechaza y no deja nada' ((Select-String C:\foto\n0.txt -Pattern 'directa en el disco' -Quiet) -and -not @(dir C:\foto2\dentro -Force).Count -and -not @(Get-ScheduledTask "$de*" -ea 0).Count)
     mkdir $b | Out-Null; copy dos-antes.cmd "$b\ia-pc-casados.cmd"; $env:Q4_CODIGO = 'abcd-efgh'; Prepara "$b\ia-pc-casados.cmd" $antes; $v = Abre $antes v
-    Espera 'la de antes esta dada de alta y trabaja' 1500 { ((Fab 'alta true') -and (IA)) -or $v.HasExited }; Start-Sleep 20
+    Espera 'la de antes esta dada de alta y trabaja' 1500 { ((Fab 'alta true') -and (IA)) -or $v.HasExited }; Espera 'y ya tiene encargos' 400 { @(dir "$b\programa\encargos\*.json").Count }; Start-Sleep 5
     $ll = gc $llavero; $guarda = @(dir "$b\programa\encargos\*.json" | % { $_.FullName }); $env:Q4_CODIGO = ''; Plan @{ trabaja = $false; hecha = $true }; $q = Nueva n      # sin código: si lo pide, falla
 }
-$sumas = ($guarda | % { (Get-FileHash $_).Hash }) -join ' '; "guardado: $(@($guarda).Count)"
+# «leidos.json» puede crecer con lo siguiente, así que de él se mira que no pierda nada
+function Leido { if ($Pc -eq 'uno') { @((gc "$T\leidos.json" -Raw -Encoding UTF8 | ConvertFrom-Json).hechos.PSObject.Properties | % { "$($_.Name) $($_.Value | ConvertTo-Json -Depth 20 -Compress)" }) } }
+$fijos = @($guarda | ? { $_ -notlike '*leidos.json' }); $sumas = @($fijos | % { (Get-FileHash $_).Hash }); $sabia = @(Leido); "guardado: $($fijos.Count) archivos, $($sabia.Count) lecturas"
 
 # --- 2. La nueva, encima
 Espera 'cierra la ventana de antes' 60 { $v.HasExited }
@@ -27,7 +29,8 @@ if ($Pc -eq 'dos') {      # un encargo que la de antes ya había terminado, sin 
     [IO.File]::WriteAllText($plantado[1], '{"encargo":"hecha-1","titulo":"Ya hecho","acabado":true,"hechos":1,"de":1}'); [IO.File]::WriteAllText($plantado[2], '{"formato":"resultado-ia-1","encargo":"hecha-1","estado":"hecho","textos":[]}')
 }
 Espera 'instala, acaba y se cierra sola' 900 { $q.HasExited }; Falta "con codigo cero ($($q.ExitCode))" ($q.ExitCode -eq 0); Falta 'lo dice' (Select-String C:\foto\n.txt -Pattern 'Trabaja sola' -Quiet)
-Falta 'lo que ya estaba hecho sigue igual' (@($guarda).Count -and $sumas -eq (($guarda | % { (Get-FileHash $_).Hash }) -join ' '))
+$sabe = @(Leido); $peor = @(for ($k = 0; $k -lt $fijos.Count; $k++) { if ((Get-FileHash $fijos[$k] -ea 0).Hash -ne $sumas[$k]) { $fijos[$k] } }) + @($sabia | ? { $sabe -notcontains $_ } | % { 'una lectura' }); if ($peor.Count) { "cambiado: $($peor -join ', ')" }
+Falta 'lo que ya estaba hecho sigue igual' ($fijos.Count -and ($Pc -eq 'dos' -or $sabia.Count) -and -not $peor.Count)
 if ($Pc -eq 'dos') {
     Espera 'lo terminado antes sube solo, aunque diga para' 240 { Fab 'resultado-previo hecho true' }; Falta 'y la IA sigue parada' (-not (IA)); "$b\programa\encargos\$hh.visto", "$b\buzon\llega\encargo-ia-$hh.json", $plantado | % { $_ } | % { del $_ -Force -ea 0 }; Plan @{}
 }
@@ -60,9 +63,10 @@ $firme = { @(Get-Process llama-server -ea 0 | ? { $_.StartTime -and $_.StartTime
 Espera 'vuelve a trabajar' 400 $firme
 Falta 'no se aparta de si misma, y su dueño se lee' (-not (Reg 'Me aparto|llama-server, 94 %') -and -not (Reg 'reconozco por su carpeta') -and (IA))
 mkdir C:\otra, D:\otra2 | Out-Null; 'x' | sc D:\otra2\a.txt; copy C:\Windows\System32\PING.EXE C:\otra\llama-server.exe
-Espera 'cierra las carpetas nuevas' 200 { (Reg 'carpetas nuevas') -and (icacls C:\otra | Out-String) -match '\(N\)|DENY' -and (icacls D:\otra2 | Out-String) -match '\(N\)|DENY' }; Espera 'y sigue' 400 $firme
 $o = Start-Process C:\otra\llama-server.exe '-n 150 127.0.0.1' -PassThru -WindowStyle Hidden; $null = $o.Handle
-Espera 'se aparta de un llama-server ajeno' 140 { (Reg 'llama-server, 94 %\)\. (Me aparto|Espero a que acabe)') -and -not (IA) }; $o.WaitForExit(); Falta 'y no lo toca' ($o.ExitCode -eq 0); Espera 'y vuelve' 200 { IA }
+Espera 'se aparta de un llama-server ajeno' 140 { (Reg 'llama-server, 94 %\)\. (Me aparto|Espero a que acabe)') -and -not (IA) }; $o.WaitForExit(); Falta 'y no lo toca' ($o.ExitCode -eq 0)
+# antes de encenderse otra vez, cierra las carpetas que han nacido mientras tanto
+Espera 'cierra las carpetas nuevas' 300 { (Reg 'carpetas nuevas') -and (icacls C:\otra | Out-String) -match '\(N\)|DENY' -and (icacls D:\otra2 | Out-String) -match '\(N\)|DENY' }; Espera 'y vuelve' 400 $firme
 
 # --- 5. El buzón
 $n0 = @(dir "$b\programa\encargos\*.json" | ? { $_.Name -match '194954195d0d|2026.*secreto' }).Count; copy encargo-ia-uno.json C:\foto\secreto.json; Add-Content C:\foto\secreto.json ' '; $hx = (Get-FileHash C:\foto\secreto.json).Hash.Substring(0, 12).ToLower()
