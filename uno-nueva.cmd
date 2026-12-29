@@ -1642,7 +1642,7 @@ def mira_orden(d):
         if (isinstance(e, dict) and isinstance(e.get("id"), str) and ES_ID.fullmatch(e["id"]) and entero(e.get("bytes"), len(CABECERA), TOPE_ENCARGO)
                 and isinstance(e.get("huella"), str) and ES_HUELLA.fullmatch(e["huella"])):
             l.append({k: e[k] for k in ("id", "bytes", "huella")})
-    return {"ahora": d["ahora"], "trabaja": d["trabaja"], "hasta": hasta if d["trabaja"] else 0}, l
+    return {"ahora": d["ahora"], "trabaja": d["trabaja"], "hasta": hasta if d["trabaja"] else 0, "apartarse": d.get("apartarse") is True}, l
 
 
 def lee(ruta, tope):
@@ -2253,6 +2253,13 @@ function Lee-Texto([string]$n) {      # lo que escribe él se lee como datos, y 
 }
 function Lee-Suyo([string]$n) { $t = Lee-Texto $n; if ($t) { try { $t | ConvertFrom-Json } catch { $null } } }
 $GRABAN = 'Medal', 'MedalEncoder', 'AnyDesk', 'TeamViewer', 'TeamViewer_Desktop', 'Discord', 'NVIDIA Share', 'NVIDIA Overlay', 'nvcontainer', 'GameBar', 'GameBarFTServer'      # graban o enseñan la pantalla: su vídeo no es un render
+# Lo que no está en $ESTORBAN pero es un juego (por su carpeta) o hace vídeos: aparta solo si usa la gráfica de verdad
+$JUEGOS = '\\steamapps\\common\\(?!wallpaper_engine\\)|\\(Epic Games|Riot Games|XboxGames|GOG Games|GOG Galaxy\\Games|EA Games|Origin Games|Ubisoft Game Launcher\\games|\.minecraft)\\(?!Launcher\\|Riot Client\\)|\\java-runtime-'
+$HACEN = 'chrome-headless-shell', 'CapCut', 'HandBrake', 'HandBrakeCLI', 'kdenlive', 'shotcut', 'Streamlabs OBS', 'Streamlabs Desktop'
+function Aparta-Este([int]$id, [string]$n) {
+    if ($script:ORDEN.apartarse -is [bool] -and $script:ORDEN.apartarse) { return $true }      # la casilla de La Fábrica: apartarse de cualquiera
+    $n -in $ESTORBAN -or $n -in $HACEN -or "$((Get-Process -Id $id -ErrorAction SilentlyContinue).Path)" -match $JUEGOS
+}
 function Uso-Ajeno([int[]]$menos = @()) {      # el programa ajeno que más usa la gráfica, y cuánto. Uno a uno, como el Administrador de tareas: sumarlos todos daba por ocupada una gráfica libre
     $por = @{}
     foreach ($x in Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue) {
@@ -2267,7 +2274,7 @@ function Uso-Ajeno([int[]]$menos = @()) {      # el programa ajeno que más usa 
     foreach ($id in $por.Keys) {
         $u = [Math]::Max($por[$id].calcula, $por[$id].codifica); if ($u -le $mas.u) { continue }
         $n = (Get-Process -Id $id -ErrorAction SilentlyContinue).ProcessName
-        if (-not $n -or $n -in 'dwm', 'csrss') { continue }      # el que pinta las ventanas, y el que ya se ha cerrado
+        if (-not $n -or $n -in 'dwm', 'csrss' -or -not (Aparta-Este $id $n)) { continue }      # el que pinta las ventanas, el que ya se ha cerrado, y el que no es juego ni render
         if ($n -in $GRABAN) { $u = $por[$id].calcula }
         if ($u -gt $mas.u) { $mas = [pscustomobject]@{ n = $n; u = $u } }
     }
@@ -2528,7 +2535,7 @@ function Cada-Minuto { (New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTask
 function Pon-Faena {      # la tarea que trabaja: SYSTEM, sin contraseña guardada y sin que nadie entre. Solo abre nuestro programa, en una carpeta que nadie más puede cambiar
     $a = New-ScheduledTaskAction -Execute "$SISTEMA\WindowsPowerShell\v1.0\powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$BASE\programa\nuestro\instalar.ps1`" -Servicio$(if ($Prueba) { ' -Prueba' })$(if ($Corto) { ' -Corto' })" -WorkingDirectory $SISTEMA
     $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
-    Register-ScheduledTask $FAENA -Action $a -Settings $s -Trigger (Cada-Minuto) -Principal (New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest) -Force -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si alguien usa la gráfica. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE." | Out-Null
+    Register-ScheduledTask $FAENA -Action $a -Settings $s -Trigger (Cada-Minuto) -Principal (New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest) -Force -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE." | Out-Null
     Start-ScheduledTask $FAENA
 }
 function Pon-Ficha {      # en «Agregar o quitar programas», con lo que es de verdad

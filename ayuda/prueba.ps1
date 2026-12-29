@@ -62,11 +62,21 @@ Espera 'borra el de hace 30 dias' 200 { Reg "por fecha \(huella $($hs[$viejo])" 
 $firme = { @(Get-Process llama-server -ea 0 | ? { $_.StartTime -and $_.StartTime -lt (Get-Date).AddSeconds(-40) }).Count -gt 0 }
 Espera 'vuelve a trabajar' 400 $firme
 Falta 'no se aparta de si misma, y su dueño se lee' (-not (Reg 'Me aparto|llama-server, 94 %') -and -not (Reg 'reconozco por su carpeta') -and (IA))
-mkdir C:\otra, D:\otra2 | Out-Null; 'x' | sc D:\otra2\a.txt; copy C:\Windows\System32\PING.EXE C:\otra\llama-server.exe
-$o = Start-Process C:\otra\llama-server.exe '-n 150 127.0.0.1' -PassThru -WindowStyle Hidden; $null = $o.Handle
-Espera 'se aparta de un llama-server ajeno' 140 { (Reg 'llama-server, 94 %\)\. (Me aparto|Espero a que acabe)') -and -not (IA) }; $o.WaitForExit(); Falta 'y no lo toca' ($o.ExitCode -eq 0)
+mkdir C:\otra\steamapps\common\juego, D:\otra2 | Out-Null; 'x' | sc D:\otra2\a.txt; foreach ($x in 'C:\otra', 'C:\otra\steamapps\common\juego') { copy C:\Windows\System32\PING.EXE "$x\llama-server.exe" }
+$veces = { @(Select-String "$b\resultado\registro.txt" -Pattern 'llama-server, 94 %\)\. (Me aparto|Espero a que acabe)' -Encoding UTF8 -ea 0).Count }; $suya = { @(Get-Process llama-server -ea 0 | ? { $_.Path -like "$b*" } | % Id) }
+function Ajeno($exe, [int]$seg) { $o = Start-Process $exe "-n $seg 127.0.0.1" -PassThru -WindowStyle Hidden; $null = $o.Handle; $o }
+# un programa cualquiera que usa la gráfica: sigue a tope, con el mismo proceso encendido de principio a fin
+$x0 = @(& $suya); $o = Ajeno C:\otra\llama-server.exe 90; $o.WaitForExit(); $x1 = @(& $suya)
+Falta "no se aparta de un programa cualquiera ($x0 y $x1)" ((& $veces) -eq 0 -and @($x0 | ? { $_ -in $x1 }).Count -gt 0); Falta 'ni lo toca' ($o.ExitCode -eq 0)
+# el mismo programa, en una carpeta de juegos
+$o = Ajeno C:\otra\steamapps\common\juego\llama-server.exe 150; Espera 'se aparta de un juego que no esta en la lista' 140 { (& $veces) -gt 0 -and -not (IA) }; $o.WaitForExit(); Falta 'y no lo toca' ($o.ExitCode -eq 0)
 # antes de encenderse otra vez, cierra las carpetas que han nacido mientras tanto
 Espera 'cierra las carpetas nuevas' 300 { (Reg 'carpetas nuevas') -and (icacls C:\otra | Out-String) -match '\(N\)|DENY' -and (icacls D:\otra2 | Out-String) -match '\(N\)|DENY' }; Espera 'y vuelve' 400 $firme
+# la casilla de La Fábrica: con ella puesta se aparta de cualquiera, pero no de sí misma
+Plan @{ apartarse = $true }; Espera 'llega la casilla' 90 { Select-String "$b\buzon\llega\orden.json" -Pattern '"apartarse": ?true' -Quiet -ea 0 }; Espera 'sigue trabajando con la casilla' 400 $firme; $v0 = & $veces; Start-Sleep 45
+Falta 'con la casilla no se aparta de si misma' ((& $veces) -eq $v0 -and (IA) -and -not (Reg 'reconozco por su carpeta'))
+$o = Ajeno C:\otra\llama-server.exe 150; Espera 'con la casilla se aparta de cualquiera' 140 { (& $veces) -gt $v0 -and -not (IA) }; $o.WaitForExit(); Falta 'y tampoco lo toca' ($o.ExitCode -eq 0)
+Plan @{}; Espera 'casilla quitada' 90 { Select-String "$b\buzon\llega\orden.json" -Pattern '"apartarse": ?false' -Quiet -ea 0 }; Espera 'y vuelve otra vez' 500 $firme
 
 # --- 5. El buzón
 $n0 = @(dir "$b\programa\encargos\*.json" | ? { $_.Name -match '194954195d0d|2026.*secreto' }).Count; copy encargo-ia-uno.json C:\foto\secreto.json; Add-Content C:\foto\secreto.json ' '; $hx = (Get-FileHash C:\foto\secreto.json).Hash.Substring(0, 12).ToLower()

@@ -3,7 +3,7 @@
 rem La IA del PC del casados, conectada con La Fabrica. Se abre con doble clic y pide permiso a Windows una vez. Es texto: se puede leer entero.
 set "Q4_YO=%~f0"
 rem El que lo abre apunta la huella en la propia orden: con el permiso ya dado, el archivo se bloquea, se comprueba y solo entonces se abre. Detrás del texto van los encargos, que son datos y no se abren aquí.
-powershell -NoProfile -Command "[byte[]]$a=[IO.File]::ReadAllBytes($env:Q4_YO); [byte[]]$b=[byte[]](239,187,191)+$a[0..(00246691-1)]; $f=Join-Path $env:TEMP 'ia-casados-sola.ps1'; [IO.File]::WriteAllBytes($f,$b); $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)); $o='$env:Q4_DE=''{2}''; $s=[IO.File]::Open(''{0}'',''Open'',''Read'',''Read''); if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)) -eq ''{1}'') {{ . ''{0}'' }} else {{ Write-Host ''El archivo ha cambiado por el camino. No lo abro. Avisa a Claude''; Start-Sleep 30 }}' -f $f.Replace('''',''''''),$h,$env:Q4_YO.Replace('''',''''''); try { Start-Process powershell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -Command \"'+$o+'\"') } catch { Remove-Item $f; Write-Host 'No se ha dado permiso. No he tocado nada.'; Start-Sleep 5 }"
+powershell -NoProfile -Command "[byte[]]$a=[IO.File]::ReadAllBytes($env:Q4_YO); [byte[]]$b=[byte[]](239,187,191)+$a[0..(00247613-1)]; $f=Join-Path $env:TEMP 'ia-casados-sola.ps1'; [IO.File]::WriteAllBytes($f,$b); $h=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b)); $o='$env:Q4_DE=''{2}''; $s=[IO.File]::Open(''{0}'',''Open'',''Read'',''Read''); if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)) -eq ''{1}'') {{ . ''{0}'' }} else {{ Write-Host ''El archivo ha cambiado por el camino. No lo abro. Avisa a Claude''; Start-Sleep 30 }}' -f $f.Replace('''',''''''),$h,$env:Q4_YO.Replace('''',''''''); try { Start-Process powershell -Verb RunAs -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -Command \"'+$o+'\"') } catch { Remove-Item $f; Write-Host 'No se ha dado permiso. No he tocado nada.'; Start-Sleep 5 }"
 exit /b
 #>
 # Pone una IA (Qwen3.5 9B con llama.cpp) en el PC del casados, encerrada: usuario propio sin administrador, sin internet y solo dentro de este PC.
@@ -1520,7 +1520,7 @@ def mira_orden(d):
         if (isinstance(e, dict) and isinstance(e.get("id"), str) and ES_ID.fullmatch(e["id"]) and entero(e.get("bytes"), len(CABECERA), TOPE_ENCARGO)
                 and isinstance(e.get("huella"), str) and ES_HUELLA.fullmatch(e["huella"])):
             l.append({k: e[k] for k in ("id", "bytes", "huella")})
-    return {"ahora": d["ahora"], "trabaja": d["trabaja"], "hasta": hasta if d["trabaja"] else 0}, l
+    return {"ahora": d["ahora"], "trabaja": d["trabaja"], "hasta": hasta if d["trabaja"] else 0, "apartarse": d.get("apartarse") is True}, l
 
 
 def lee(ruta, tope):
@@ -1705,7 +1705,7 @@ $PIEZAS['material.json'] = @'
 {"id": "T12", "titulo": "Historia inventada 12", "clase": "historia", "texto": "The night guard loses three copper keys while nobody looks.\nThe night guard counts a green door behind the garden wall.\nOne clockmaker opens three copper keys after the storm.\nThe night guard returns a wet umbrella behind the garden wall.\nMy neighbour returns a green door while nobody looks.\nThe night guard measures the wooden ladder before sunrise.\nMy neighbour measures a green door after the storm.\nThe baker returns the smallest bell in the attic.\nA quiet gardener repairs a wet umbrella for the second time.\nThe old keeper opens an empty jar after the storm.\nThe librarian repairs the paper boat near the river.\nOne clockmaker loses a wet umbrella before sunrise.\nThe night guard returns three copper keys while nobody looks.\nThe baker loses the paper boat after the storm.\nA quiet gardener opens a wet umbrella before sunrise.\nOne clockmaker paints the paper boat in the attic.\nThe baker paints an empty jar while nobody looks.\nOne clockmaker repairs a wet umbrella while nobody looks.\nMy neighbour returns the smallest bell near the river.\nA tired sailor counts a green door behind the garden wall.\nThe baker returns a wet umbrella while nobody looks.\nA quiet gardener hides a wet umbrella near the river.\nThe old keeper loses the wooden ladder after the storm.\nThe librarian hides the smallest bell after the storm.\nThe night guard repairs a wet umbrella before sunrise.\nThe night guard repairs a wet umbrella in the attic.\nThe old keeper counts an empty jar after the storm.\nMy neighbour opens an empty jar after the storm.\nThe librarian measures a box of maps while nobody looks.\nThe old keeper repairs the paper boat behind the garden wall.\nOne clockmaker hides the paper boat for the second time.\nThe night guard opens the smallest bell before sunrise.\nThe old keeper loses a box of maps for the second time.\nThe baker hides three copper keys while nobody looks.\nThe night guard opens a wet umbrella in the attic.\nA quiet gardener returns an empty jar after the storm.\nOne clockmaker paints an empty jar while nobody looks.\nOne clockmaker loses a green door while nobody looks.\nThe librarian opens the smallest bell after the storm.\nA quiet gardener paints a wet umbrella before sunrise."}
 ]
 '@
-$TRAE = @(@(00246691, 505198, '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'), @(00751889, 48326, '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804')); $LARGO = 00800215
+$TRAE = @(@(00247613, 505198, '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'), @(00752811, 48326, '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804')); $LARGO = 00801137
 
 function Di([string]$t, [string]$color = 'Gray') {
     Write-Host $t -ForegroundColor $color
@@ -2024,6 +2024,13 @@ function Lee-Texto([string]$n) {      # lo que escribe él se lee como datos, y 
 }
 function Lee-Suyo([string]$n) { $t = Lee-Texto $n; if ($t) { try { $t | ConvertFrom-Json } catch { $null } } }
 $GRABAN = 'Medal', 'MedalEncoder', 'AnyDesk', 'TeamViewer', 'TeamViewer_Desktop', 'Discord', 'NVIDIA Share', 'NVIDIA Overlay', 'nvcontainer', 'GameBar', 'GameBarFTServer', 'AMDRSServ', 'AMDRSSrcExt', 'RadeonSoftware'      # graban o enseñan la pantalla: su vídeo no es un render
+# Lo que no está en $ESTORBAN pero es un juego (por su carpeta) o hace vídeos: aparta solo si usa la gráfica de verdad
+$JUEGOS = '\\steamapps\\common\\(?!wallpaper_engine\\)|\\(Epic Games|Riot Games|XboxGames|GOG Games|GOG Galaxy\\Games|EA Games|Origin Games|Ubisoft Game Launcher\\games|\.minecraft)\\(?!Launcher\\|Riot Client\\)|\\java-runtime-'
+$HACEN = 'chrome-headless-shell', 'CapCut', 'HandBrake', 'HandBrakeCLI', 'kdenlive', 'shotcut', 'Streamlabs OBS', 'Streamlabs Desktop'
+function Aparta-Este([int]$id, [string]$n) {
+    if ($script:ORDEN.apartarse -is [bool] -and $script:ORDEN.apartarse) { return $true }      # la casilla de La Fábrica: apartarse de cualquiera
+    $n -in $ESTORBAN -or $n -in $HACEN -or "$((Get-Process -Id $id -ErrorAction SilentlyContinue).Path)" -match $JUEGOS
+}
 function Uso-Ajeno([int[]]$menos = @()) {      # el programa ajeno que más usa la gráfica, y cuánto. Uno a uno, como el Administrador de tareas: sumarlos todos daba por ocupada una gráfica libre
     $por = @{}
     foreach ($x in Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue) {
@@ -2038,7 +2045,7 @@ function Uso-Ajeno([int[]]$menos = @()) {      # el programa ajeno que más usa 
     foreach ($id in $por.Keys) {
         $u = [Math]::Max($por[$id].calcula, $por[$id].codifica); if ($u -le $mas.u) { continue }
         $n = (Get-Process -Id $id -ErrorAction SilentlyContinue).ProcessName
-        if (-not $n -or $n -in 'dwm', 'csrss') { continue }      # el que pinta las ventanas, y el que ya se ha cerrado
+        if (-not $n -or $n -in 'dwm', 'csrss' -or -not (Aparta-Este $id $n)) { continue }      # el que pinta las ventanas, el que ya se ha cerrado, y el que no es juego ni render
         if ($menos.Count -and $script:ECO[$n] -ge 3) { if ((Get-Date) -lt $script:ECOT[$n]) { continue }; $script:ECO[$n] = 0 }      # solo «trabaja» cuando trabaja la nuestra: ver Mira-Eco
         if ($n -in $GRABAN) { $u = $por[$id].calcula }
         if ($u -gt $mas.u) { $mas = [pscustomobject]@{ n = $n; u = $u } }
@@ -2425,7 +2432,7 @@ function Cada-Minuto { (New-ScheduledTaskTrigger -AtStartup), (New-ScheduledTask
 function Pon-Faena {      # la tarea que trabaja: SYSTEM, sin contraseña guardada y sin que nadie entre. Solo abre nuestro programa, en una carpeta que nadie más puede cambiar
     $a = New-ScheduledTaskAction -Execute "$SISTEMA\WindowsPowerShell\v1.0\powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$BASE\programa\nuestro\instalar.ps1`" -Servicio$(if ($Prueba) { ' -Prueba' })$(if ($Corto) { ' -Corto' })" -WorkingDirectory $SISTEMA
     $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
-    Register-ScheduledTask $FAENA -Action $a -Settings $s -Trigger (Cada-Minuto) -Principal (New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest) -Force -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si alguien usa la gráfica. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE." | Out-Null
+    Register-ScheduledTask $FAENA -Action $a -Settings $s -Trigger (Cada-Minuto) -Principal (New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest) -Force -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE." | Out-Null
     Start-ScheduledTask $FAENA
 }
 function Pon-Ficha {      # en «Agregar o quitar programas», con lo que es de verdad
