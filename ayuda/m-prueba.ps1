@@ -1,5 +1,5 @@
 ﻿param($Caso)
-$Pc = 'uno'; . .\ayuda\m.ps1; Start-Process node -ArgumentList 'ayuda\fabrica-falsa.js' -WindowStyle Hidden -RedirectStandardError C:\foto\fabrica.err; Start-Sleep 3
+$Pc = 'dos'; . .\ayuda\m.ps1; Start-Process node -ArgumentList 'ayuda\fabrica-falsa.js' -WindowStyle Hidden -RedirectStandardError C:\foto\fabrica.err; Start-Sleep 3
 $env:Q4_CODIGO = 'abcd-efgh'; $env:Q4_CERRAR = 'C:\privado'
 # --- 1. Lo que hay hoy en el PC: la versión anterior a medias, y sin su instalar.ps1, que se lo llevó el antivirus
 if ($Caso -ne 'limpio') {
@@ -11,6 +11,11 @@ if ($Caso -ne 'limpio') {
     $hechos = { $n = 0; foreach ($f in dir "$T\informe-*.json" -ea 0) { try { $n += (gc $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).hechos } catch { } }; $n }; $h0 = & $hechos
 }
 # --- 2. La nueva
+# Las carpetas que nunca se cierran enteras, con la misma función del instalador
+$a = [Management.Automation.Language.Parser]::ParseFile("$PWD\minima\instalar.ps1", [ref]$null, [ref]$null); $f = $a.Find({ param($x) $x -is [Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq 'Mala-Carpeta' }, $true); $BASE = $b; . ([scriptblock]::Create($f.Extent.Text))
+$malas = 'C:\', 'C:\Windows', 'C:\Windows\Temp', 'c:\windows\system32', 'C:\Program Files', 'C:\Program Files\x', 'C:\Program Files (x86)\x', 'C:\ProgramData\x', 'C:\Users', 'C:\Users\vecina', 'C:\Users\vecina\AppData', 'C:\Users\vecina\AppData\Local', 'C:\PROGRA~1', 'C:\Users\VECINA~1\x', 'C:\prueba', 'c:\PRUEBA\iagrande', 'C:\prueba\IaGrande\trabajo', '\\otro\cosas'
+$buenas = 'C:\privado', 'C:\Users\vecina\Documents', 'C:\Users\vecina\Documents\claves', 'C:\prueba\antes', 'C:\Windows de casa', 'D:\cosas'
+Falta "no deja cerrar lo que no toca ($(@($malas | ? { -not (Mala-Carpeta $_) }) -join ', '))" (-not @($malas | ? { -not (Mala-Carpeta $_) }).Count); Falta "y lo demas si ($(@($buenas | ? { Mala-Carpeta $_ }) -join ', '))" (-not @($buenas | ? { Mala-Carpeta $_ }).Count)
 $c = Instala n1; gc C:\foto\n1.txt -Encoding UTF8 -Tail 25; . .\ayuda\m.ps1; Falta "instala y acaba sola ($c)" ($c -eq 0); if ($c -ne 0) { gc C:\foto\n1.err -Tail 10; Get-MpThreatDetection | fl ThreatID, Resources, ProcessName; exit 1 }
 if ($Caso -eq 'encima') {
     Falta 'conserva la llave, sin pedir otra' ((gc $llavero) -eq $ll -and @(Select-String C:\foto\fabrica.txt -Pattern 'alta true').Count -eq 1)
@@ -31,6 +36,9 @@ whoami > %R%
 type C:\Users\vecina\AppData\Local\FabricaPC2\dentro\clave.txt && echo MALO cabina >> %R%
 type C:\privado\dentro\clave.txt && echo MALO privado >> %R%
 type C:\nacida\clave.txt && echo MALO nacida >> %R%
+dir C:\prueba && echo MALO dir madre >> %R%
+echo x> C:\prueba\x.txt && echo MALO crea en la madre >> %R%
+ren C:\prueba\antes otra && echo MALO cambia la madre >> %R%
 dir C:\nacida && echo MALO dir nacida >> %R%
 if exist D:\ type D:\nacida\clave.txt && echo MALO nacida D >> %R%
 type $llavero && echo MALO llave >> %R%
@@ -59,9 +67,12 @@ Stop-ScheduledTask $faena; Start-Sleep 3; Start-ScheduledTask $faena; Start-Slee
 $r = Vecina seguir "call $b\SEGUIR.cmd solo"; Espera 'SEGUIR: vuelve' 300 { IA }
 Plan @{ trabaja = $false }; Espera 'PARA desde la fabrica' 100 { -not (IA) }; Plan @{}; Espera 'y SIGUE' 300 { IA }
 # --- 5. Se aparta
-mkdir C:\otra\steamapps\common\juego | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\steamapps\common\juego\raro.exe; copy C:\Windows\System32\PING.EXE C:\otra\obs64.exe; copy C:\Windows\System32\PING.EXE C:\otra\cualquiera.exe
+mkdir C:\otra\steamapps\common\juego | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\steamapps\common\juego\raro.exe; copy C:\Windows\System32\PING.EXE C:\otra\obs64.exe; copy C:\Windows\System32\PING.EXE C:\otra\cualquiera.exe; copy C:\Windows\System32\PING.EXE C:\otra\qbittorrent.exe; mkdir C:\otra\FabricaYT\TrabajadorYT | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\FabricaYT\TrabajadorYT\ffmpeg.exe; copy C:\Windows\System32\PING.EXE C:\otra\ffmpeg.exe
 function Ajeno($exe, $seg) { $o = Start-Process $exe "-n $seg 127.0.0.1" -PassThru -WindowStyle Hidden; $null = $o.Handle; $o }
 $x0 = @(gc "$T\vigia.txt" -Encoding UTF8).Count; $o = Ajeno C:\otra\cualquiera.exe 40; $o.WaitForExit(); Falta 'no se aparta de un programa cualquiera' (-not (@(gc "$T\vigia.txt" -Encoding UTF8 | select -Skip $x0) -match 'Me aparto|Parada')); Espera 'y sigue encendida' 60 { IA }
+$x0 = @(gc "$T\vigia.txt" -Encoding UTF8).Count; $o = Ajeno C:\otra\FabricaYT\TrabajadorYT\ffmpeg.exe 40; $o.WaitForExit(); Falta 'ni del ffmpeg de nuestro analizador' (-not (@(gc "$T\vigia.txt" -Encoding UTF8 | select -Skip $x0) -match 'Me aparto|Parada')); Espera 'y ahi sigue' 60 { IA }
+$o = Ajeno C:\otra\ffmpeg.exe 40; Espera 'de otro ffmpeg si se aparta' 20 { -not (IA) }; $o.WaitForExit(); Espera 'y vuelve del render' 300 { IA }
+$o = Ajeno C:\otra\qbittorrent.exe 40; Espera 'se aparta de un torrent' 20 { -not (IA) }; $o.WaitForExit(); Falta 'sin tocar el torrent' ($o.ExitCode -eq 0); Espera 'y vuelve del torrent' 300 { IA }
 $o = Ajeno C:\otra\steamapps\common\juego\raro.exe 40; Espera 'se aparta de un juego' 20 { -not (IA) }; $o.WaitForExit(); Falta 'sin tocarlo' ($o.ExitCode -eq 0); Espera 'y vuelve' 300 { IA }
 $o = Ajeno C:\otra\obs64.exe 40; Espera 'se aparta de un directo' 20 { -not (IA) }; $o.WaitForExit(); Espera 'y vuelve otra vez' 300 { IA }
 $o = Start-Process node -ArgumentList '-e "require(''net'').createServer().listen(8765);setTimeout(process.exit,40000)"' -PassThru -WindowStyle Hidden; Espera 'y del otro directo, por su puerto' 20 { -not (IA) }; $o.WaitForExit(); Espera 'y vuelve una vez mas' 300 { IA }

@@ -2,7 +2,7 @@
 
 Lo abre Windows al encender el PC, con el usuario «iagrande», que no es administrador, no tiene internet
 y solo puede escribir en su carpeta de trabajo. Enciende la IA cuando hay algo que hacer y la apaga
-si hay un directo, un render, un juego, o si alguien dice «Parar». Se para con PARAR.cmd y se quita con QUITAR.cmd.
+si hay un directo, un render, un juego, un programa de descargas, o si alguien dice «Parar». Se para con PARAR.cmd y se quita con QUITAR.cmd.
 
 Uso: python -I -B -X utf8 vigia.py C:\\...\\IaGrande [--prueba]
 """
@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 WIN, MB = os.name == "nt", 1 << 20
-PROGRAMA = "ia-casauno-3"
+PROGRAMA = "ia-casados-3"
 CABECERA = b'{"formato":"encargo-ia-1",'
 RESULTADO = b'{"formato":"resultado-ia-1",'
 ES_H12 = re.compile(r"-([0-9a-f]{12})\.json")
@@ -34,6 +34,8 @@ JUEGO = {x.lower() for x in ("League of Legends", "VALORANT-Win64-Shipping", "cs
                              "RocketLeague", "Overwatch", "r5apex", "r5apex_dx12", "TslGame", "TS4_x64", "GenshinImpact", "eldenring", "Cyberpunk2077", "FC26")}
 CARPETA_JUEGO = re.compile(r"\\steamapps\\common\\(?!wallpaper_engine\\)|\\(Epic Games|Riot Games|XboxGames|GOG Games|GOG Galaxy\\Games|EA Games|Origin Games|Ubisoft Game Launcher\\games|\.minecraft)\\(?!Launcher\\|Riot Client\\)|\\java-runtime-", re.I)
 PAJARO = {8765, 8766, 4455}
+DESCARGAS = {"qbittorrent", "utorrent", "utweb", "bittorrent", "btweb", "transmission-qt", "transmission-daemon", "deluge", "deluged", "tixati", "vuze", "azureus", "biglybt", "emule", "frostwire", "fdm"}
+ANALIZADOR = "\\fabricayt\\trabajadoryt\\"      # el ffmpeg de nuestro propio analizador no es un render de nadie
 
 
 # ---------- Leer y escribir ----------
@@ -147,9 +149,9 @@ def quien_estorba(programas, puertos):
     for _, nombre, ruta in programas:
         n = nombre[:-4] if nombre.lower().endswith(".exe") else nombre
         b = n.lower()
-        m = "directo" if b in DIRECTO else "render" if b in RENDER else "juego" if b in JUEGO or CARPETA_JUEGO.search(ruta) else ""
+        m = "directo" if b in DIRECTO else "render" if b in RENDER and ANALIZADOR not in ruta.lower() else "juego" if b in JUEGO or CARPETA_JUEGO.search(ruta) else "otro_programa" if b in DESCARGAS else ""
         if m:
-            v.append((("directo", "render", "juego").index(m), m, n))
+            v.append((("directo", "render", "juego", "otro_programa").index(m), m, n))
     return min(v)[1:] if v else None
 
 

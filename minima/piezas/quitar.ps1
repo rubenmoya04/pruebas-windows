@@ -2,12 +2,13 @@
 param([switch]$Prueba)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $QUIEN = 'iagrande'; $NOTA = 'Prueba de la IA grande, sin internet'; $REGLA = 'IaGrande sin internet'
-$FAENA = 'IaGrande trabajo'; $MENSAJERO = 'IaGrande mensajero'; $TAREAS = 'IaGrande', $FAENA, $MENSAJERO, 'IaGrande comprueba'
+$FAENA = 'IaGrande trabajo'; $MENSAJERO = 'IaGrande mensajero'; $TAREAS = 'IaGrande', $FAENA, $MENSAJERO, 'IaGrande comprueba', 'IaCasados', 'IaCasados trabajo', 'IaCasados mensajero'
 $FICHERO = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\IaGrande'
 $OCULTOS = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList'
 $DERECHOS = 'SeBatchLogonRight', 'SeDenyNetworkLogonRight', 'SeDenyInteractiveLogonRight', 'SeDenyRemoteInteractiveLogonRight'
 $DE_WINDOWS = 'Windows', 'Program Files', 'Program Files (x86)', 'ProgramData', 'Users', 'PerfLogs', 'Recovery', 'System Volume Information', '$Recycle.Bin', 'Documents and Settings'
 $TESTIGO = 'prueba-de-la-ia.txt'      # un archivo nuestro, vacío de contenido, en cada carpeta cerrada: con él se prueba que la IA no puede leer dentro
+$MADRE = "$env:SystemDrive\prueba"      # todo lo nuestro va aquí dentro, y esta carpeta nunca se borra
 $SISTEMA = "$env:SystemRoot\System32"; $SID = $null; $LOG = $null; $BASE = $null
 
 function Di([string]$t, [string]$color = 'Gray') { Write-Host $t -ForegroundColor $color; if ($script:LOG) { Add-Content -LiteralPath $script:LOG ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss ') + $t) -Encoding UTF8 } }
@@ -155,7 +156,7 @@ function Quita-Carpeta([string]$b) {
 
 if (-not (Es-Administrador)) { Write-Host 'Hace falta el sí del aviso de Windows.'; exit 1 }
 Set-Location $env:SystemRoot
-$CARPETAS = @(Raices | ForEach-Object { "${_}IaGrande" } | Where-Object { Es-Mia $_ })
+$CARPETAS = @("$MADRE\IaGrande" | Where-Object { Es-Mia $_ })
 if (-not $Prueba) {
     Write-Host "Voy a quitar la IA de este PC: su usuario, sus tareas y su carpeta$(if ($CARPETAS.Count) { ' ' + ($CARPETAS -join ', ') }), con todo lo que ha analizado aquí. No se puede deshacer." -ForegroundColor White
     if ((Read-Host 'Escribe QUITAR para seguir, o cierra la ventana') -cne 'QUITAR') { exit 1 }

@@ -1,16 +1,17 @@
-﻿# Pone la IA de La Fábrica en el PC de Casauno. Se abre una vez, con permiso de administrador, y se puede repetir: conserva la conexión y todo lo ya analizado.
+﻿# Pone la IA de La Fábrica en el PC del casados. Se abre una vez, con permiso de administrador, y se puede repetir: conserva la conexión y todo lo ya analizado.
 # Aquí se hace todo lo que necesita permiso. Después, cada día, trabaja vigia.py con el usuario «iagrande», que no es administrador, no tiene internet y no ve las carpetas de nadie.
 # No deja puesta ninguna tarea con PowerShell ni con permisos de SYSTEM. Se quita con QUITAR.cmd.
 param([switch]$Prueba)
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $QUIEN = 'iagrande'; $NOTA = 'Prueba de la IA grande, sin internet'; $REGLA = 'IaGrande sin internet'
-$FAENA = 'IaGrande trabajo'; $MENSAJERO = 'IaGrande mensajero'; $TAREAS = 'IaGrande', $FAENA, $MENSAJERO, 'IaGrande comprueba'
+$FAENA = 'IaGrande trabajo'; $MENSAJERO = 'IaGrande mensajero'; $TAREAS = 'IaGrande', $FAENA, $MENSAJERO, 'IaGrande comprueba', 'IaCasados', 'IaCasados trabajo', 'IaCasados mensajero'
 $FICHERO = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\IaGrande'
 $OCULTOS = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList'
 $DERECHOS = 'SeBatchLogonRight', 'SeDenyNetworkLogonRight', 'SeDenyInteractiveLogonRight', 'SeDenyRemoteInteractiveLogonRight'
 $DE_WINDOWS = 'Windows', 'Program Files', 'Program Files (x86)', 'ProgramData', 'Users', 'PerfLogs', 'Recovery', 'System Volume Information', '$Recycle.Bin', 'Documents and Settings'
 $TESTIGO = 'prueba-de-la-ia.txt'      # un archivo nuestro, vacío de contenido, en cada carpeta cerrada: con él se prueba que la IA no puede leer dentro
+$MADRE = "$env:SystemDrive\prueba"      # todo lo nuestro va aquí dentro, y esta carpeta nunca se borra
 $SISTEMA = "$env:SystemRoot\System32"; $SID = $null; $LOG = $null; $BASE = $null
 
 function Di([string]$t, [string]$color = 'Gray') { Write-Host $t -ForegroundColor $color; if ($script:LOG) { Add-Content -LiteralPath $script:LOG ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss ') + $t) -Encoding UTF8 } }
@@ -127,33 +128,26 @@ $HUELLAS = @{      # cada archivo que se copia, con su huella
     'QUITAR.cmd' = '44fdccebe8ae6a850cdc771f5d6d986e9e674bedf02aba23ac85f07c9ea78849'
     'SEGUIR.cmd' = '84b06705d38398f357516ca3bb7c874fed4a741de7e48bedcacb39c3ff8650f0'
     'cola.json' = '1e4925cbcaa38714c35f00c3c26bc568b0a3d6d3e750a359d99f8f7605b71be7'
-    'corre.py' = '43ad737355be809aff6c43b12af81917c88e5bb0cbd3464e567a44175983fae6'
-    'examen-en.txt' = '3dc09aa4120b8b1366f769628d9258bab93abe83a019b71c3734339b5a42a616'
-    'examen-es.txt' = 'b0abeba523013525d921d5c7ff7ab73e7bfa1e2d7a4ca9534f0b0565640162a6'
-    'fotos.json' = '9583ea40b1d39523d5888a3b739ad99f57181ee23d626d425068c5dc8a35260a'
+    'corre.py' = 'fed0f95a704f45b46d82b6e46f54cd952b4b89e1afd09c5b0dfd413f812d83df'
     'jueces.json' = '329778132ee916681535e7449c665f21b4d1f2f1b948e541450d8005a963fc0e'
     'preguntas.json' = '0c34ccff76838b670604b9ca6e0c293d225cde1ad9c4c17cbdf583bb9d9f7065'
     'propio-1.json' = '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'
     'propio-2.json' = '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804'
-    'quitar.ps1' = '645be55851a9d5c4c6753af58917b3f94dc9cdfee464d8f81f66ff4587a0e5a7'
+    'quitar.ps1' = '6d20a706fb9b2046c30053056b76b763c1b90586b36881b222731530d997d59f'
     'recadero.py' = 'cdb5c794a8501fb683887da23a3d8b3227343c74fd0c87cf9ed4442012b59ff2'
     'tareas.json' = '5e612bc1ef07f7117fbb68e2327b18527fda610c635f70abafbe3f5a6379b996'
-    'vigia.py' = 'fa1eccc54ab60174214dcb14a0887ba52b6551fd6bdb9b554a04148c8c81e2c1'
+    'vigia.py' = 'b0c678f5fee1cac46976b72eeefd9a741735f6ab93a142b8a70312dd9a64a431'
 }
 $FABRICA = 'https://fabrica.prueba.test/api/ayudante'
-$H = 'https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/b068eeccbecff93347583944ec4d42bca763b8ce'
+$H = 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5'
 $G = 'https://github.com/ggml-org/llama.cpp/releases/download/b13368'      # la versión 1.2.0, compilada por ellos
 $PROGRAMAS = @(      # de control.zip solo se usa el Python que trae: es el mismo archivo ya revisado para la torre
     @('control.zip', 'https://github.com/Niko1221/Strata/releases/download/v0.2.44/strata-control-0.1.96-windows-x86_64.zip', 'cd2e3e106de2966cc3253ea78a8e2ef0875873ea7d688e53c040b566c0d47a21', 'control'),
-    @('motor.zip', "$G/llama-b13368-bin-win-cuda-12.4-x64.zip", '3295675782a69300436556f588fc56c3bd09200c6c9a259aca1114c0bcd56654', 'motor'),
-    @('cudart.zip', "$G/cudart-llama-bin-win-cuda-12.4-x64.zip", '8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6', 'cudart'))
-$MODELOS = @(
-    @('mmproj-F16.gguf', '3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6'),
-    @('UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf', '9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832'),
-    @('UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf', '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'))
+    @('motor.zip', "$G/llama-b13368-bin-win-vulkan-x64.zip", '77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07', 'motor'))
+$MODELOS = @(, @('Qwen3.5-9B-Q4_K_M.gguf', '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8'))
 if ($Prueba) {      # en el Windows de pruebas, uno pequeño que cabe en cualquier sitio
     $H = 'https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/main'
-    $MODELOS = @(@('mmproj-SmolVLM-256M-Instruct-Q8_0.gguf', '7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd'), @('SmolVLM-256M-Instruct-Q8_0.gguf', '2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65'))
+    $MODELOS = @(, @('SmolVLM-256M-Instruct-Q8_0.gguf', '2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65'))
 }
 $TODO = 0x1F01FF; $RAIZ = 0x0D0046; $CREAR = 0x000006      # nada de nada · en la raíz donde vive: ni crear, ni borrar, ni cambiar permisos · en la de C: solo no crear
 
@@ -188,12 +182,13 @@ function Copia-Piezas {      # primero a nuestra carpeta, donde solo escribe un 
     foreach ($x in 'PARAR', 'SEGUIR', 'QUITAR') { Move-Item "$BASE\programa\nuestro\$x.cmd" "$BASE\$x.cmd" -Force }
 }
 function Elige-Disco {
-    $ya = @(Raices | ForEach-Object { "${_}IaGrande" } | Where-Object { Test-Path -LiteralPath $_ })
-    foreach ($b in $ya) { Exige-Mia $b }; if ($ya.Count -gt 1) { Para "hay más de una carpeta: $($ya -join ', '). Avisa a Claude" }
-    if ($ya.Count) { return $ya[0] }      # ya empezada: se sigue donde iba
-    $e = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3 AND FileSystem="NTFS"' | Where-Object { $_.FreeSpace -gt 45GB } | Sort-Object FreeSpace -Descending | Select-Object -First 1
-    if (-not $e) { Para 'no hay ningún disco con 45 GB libres' }
-    "$($e.DeviceID)\IaGrande"
+    $b = "$MADRE\IaGrande"      # siempre aquí, nunca en otro sitio del PC
+    $x = Get-Item -LiteralPath $MADRE -Force -ErrorAction SilentlyContinue
+    if ($x -and (-not $x.PSIsContainer -or (Es-Enlace $x))) { Para "$MADRE no es una carpeta normal. No la toco. Avisa a Claude" }
+    if (Test-Path -LiteralPath $b) { Exige-Mia $b; return $b }      # ya empezada: se sigue donde iba
+    if ((Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'").FreeSpace -lt 15GB) { Para "hacen falta 15 GB libres en $env:SystemDrive" }
+    if (-not $x) { New-Item $MADRE -ItemType Directory | Out-Null }
+    $b
 }
 function Permiso([string]$c, [string[]]$que) { Corre-Sistema "$SISTEMA\icacls.exe" $c, '/grant', $que[0], $(if ($que.Count -gt 1) { $que[1] } else { $que[0] }), '/L', '/Q' }
 function Pon-Carpetas {      # todo cerrado, y encima solo lo que cada uno necesita
@@ -227,14 +222,14 @@ function Da-De-Alta {      # la llave se hace aquí y a La Fábrica solo va su h
     if ((Test-Path $m) -and (Get-Item $m).Length -lt 4096 -and (Get-Content -LiteralPath $m -Raw -Encoding UTF8) -match 'no reconoce la llave') { Remove-Item $f, $m -Force -ErrorAction SilentlyContinue }
     if (Test-Path $f) { Di 'Ya está conectada con La Fábrica. No hace falta ningún código.'; return }
     Di 'Conecto este PC con La Fábrica. Solo se hace una vez.' Cyan
-    Write-Host "  En La Fábrica, entra en Análisis, busca el PC de Casauno y pulsa «Conectar». Escribe aquí el código que te da y pulsa Intro.`n" -ForegroundColor White
+    Write-Host "  En La Fábrica, entra en Análisis, busca el PC del casados y pulsa «Conectar». Escribe aquí el código que te da y pulsa Intro.`n" -ForegroundColor White
     $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $llave = [Convert]::ToBase64String($b).TrimEnd('=').Replace('+', '-').Replace('/', '_')
     $hu = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($llave))).Replace('-', '').ToLower(); $van = 0
     while ($true) {
         $c = $(if ($Prueba) { if (++$van -gt 3) { Para 'el código de prueba no vale' }; $env:Q4_CODIGO } else { Read-Host '  Código' }) -replace '[\s-]', ''
         if ($c -notmatch '^[A-Za-z0-9]{8}$') { Write-Host '  Son 8 letras y números. Prueba otra vez.' -ForegroundColor Yellow; continue }
         try {
-            $r = Invoke-RestMethod "$FABRICA/alta" -Method Post -Headers @{ 'X-Nocturno' = '1' } -ContentType 'application/json' -Body (@{ codigo = $c.ToUpper(); pc = 'casauno'; huella_llave = $hu } | ConvertTo-Json -Compress) -TimeoutSec 30 -MaximumRedirection 0
+            $r = Invoke-RestMethod "$FABRICA/alta" -Method Post -Headers @{ 'X-Nocturno' = '1' } -ContentType 'application/json' -Body (@{ codigo = $c.ToUpper(); pc = 'casados'; huella_llave = $hu } | ConvertTo-Json -Compress) -TimeoutSec 30 -MaximumRedirection 0
             if ($r.ok -eq $true) { break }; $n = 0
         } catch { $n = try { [int]$_.Exception.Response.StatusCode } catch { 0 } }
         Write-Host $(if ($n -eq 403) { '  Ese código no vale o ha caducado (dura 10 minutos). Crea otro en La Fábrica y escríbelo.' } elseif ($n -eq 429) { '  Demasiados intentos seguidos. Espera un minuto y prueba otra vez.' } else { "  No consigo hablar con La Fábrica ($n). Prueba otra vez en un momento." }) -ForegroundColor Yellow
@@ -271,6 +266,11 @@ function Dos-Puertos {      # uno por debajo y otro por encima del 8080. Aquí s
         if (-not $vale) { Para 'no encuentro un puerto con el que probar el cierre de la red' }; $vale
     }
 }
+function Mala-Carpeta([string]$c) {      # lo que nunca se cierra entero: es de Windows, es la cuenta entera de alguien, o lleva dentro a la propia IA
+    $c -notmatch '^[A-Za-z]:\\[^\\]' -or $c -match '~\d' -or $c -match '^.:\\(Windows|Program Files|Program Files \(x86\)|ProgramData|Recovery|PerfLogs|System Volume Information|\$Recycle\.Bin|Documents and Settings)(\\|$)' -or
+    $c -match '^.:\\Users(\\[^\\]+)?\\?$' -or $c -match '^.:\\Users\\[^\\]+\\AppData(\\|$)' -or
+    "$c\".StartsWith("$BASE\", [StringComparison]::OrdinalIgnoreCase) -or "$BASE\".StartsWith($c.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
+}
 function Pregunta-Carpetas {      # no se busca nada por su nombre ni por lo que lleva dentro: la de La Cabina tiene siempre el mismo sitio, y las demás las dice quien está delante
     $l = @(Get-ChildItem -LiteralPath "$env:SystemDrive\Users" -Directory -Force -ErrorAction SilentlyContinue | Where-Object { -not (Es-Enlace $_) } | ForEach-Object { "$($_.FullName)\AppData\Local\FabricaPC2" } | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
     if ($l.Count) { Di 'Cierro enteras a la IA las carpetas de datos de La Cabina:'; $l | ForEach-Object { Di "  $_" } } else { Di 'No veo datos de La Cabina en este PC.' }
@@ -280,7 +280,7 @@ function Pregunta-Carpetas {      # no se busca nada por su nombre ni por lo que
         if ($Prueba) { if (-not $dichas.Count) { break }; $c = $dichas[0]; $dichas = @($dichas | Select-Object -Skip 1) }
         else { $c = "$(Read-Host '  Otra carpeta con contraseñas o cosas privadas que cerrar entera (escribe su ruta, o solo Intro si no hay más)')".Trim(' "'); if (-not $c) { break } }
         $x = Get-Item -LiteralPath $c -Force -ErrorAction SilentlyContinue
-        if (-not $x -or -not $x.PSIsContainer -or (Es-Enlace $x) -or -not $x.Parent -or $x.FullName.StartsWith($BASE, [StringComparison]::OrdinalIgnoreCase) -or $x.FullName -match '^.:\\(Windows|Program Files|Program Files \(x86\)|ProgramData|Users)\\?$') { Di "  $c no la puedo cerrar: no existe o es de Windows." Yellow; if ($Prueba) { Para 'carpeta mala' }; continue }
+        if (-not $x -or -not $x.PSIsContainer -or (Es-Enlace $x) -or -not $x.Parent -or (Mala-Carpeta $x.FullName)) { Di "  $c no la puedo cerrar: no existe, es de Windows, es la cuenta entera de alguien o es la de la IA." Yellow; if ($Prueba) { Para 'carpeta mala' }; continue }
         $l += $x.FullName; Di "  Apuntada: $($x.FullName)"
     }
     @($l | Select-Object -Unique)
@@ -299,7 +299,8 @@ function Cierra-Carpetas([string[]]$enteras) {
         $m = if ($r -eq (Split-Path $BASE -Qualifier) + '\') { if ($r -eq "$env:SystemDrive\") { $CREAR -bor 0x40 } else { $RAIZ } } elseif ($r -eq "$env:SystemDrive\") { $CREAR } else { $RAIZ }
         foreach ($c in Sueltas $r) {      # las demás carpetas de la raíz: solo la puerta, sin repasar los miles de archivos de dentro
             if ($enteras -contains $c) { continue }; if ($ya -notcontains $c) { Add-Content $lista $c -Encoding UTF8 }
-            try { [Puerta]::Pon($c, $SID, $TODO, $false) } catch { Di '  Windows no me deja poner un cierre extra en una carpeta. La IA lo comprueba antes de encenderse y, si pudiera verla, no se enciende.' Yellow }
+            $que = if ("$BASE\".StartsWith("$c\", [StringComparison]::OrdinalIgnoreCase)) { $RAIZ -bor 1 } else { $TODO }      # en la que lleva dentro a la IA: no ver qué hay, ni crear, ni borrar, ni cambiar permisos. Pasar hasta la suya, sí
+            try { [Puerta]::Pon($c, $SID, $que, $false) } catch { Di '  Windows no me deja poner un cierre extra en una carpeta. La IA lo comprueba antes de encenderse y, si pudiera verla, no se enciende.' Yellow }
         }
         [Puerta]::Pon($r, $SID, $m, $true)      # y las que nazcan a partir de ahora en la raíz, cerradas desde el principio
     }
@@ -355,7 +356,7 @@ function Pon-Tareas {
     $local = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-19').Translate([Security.Principal.NTAccount]).Value
     Register-ScheduledTask $MENSAJERO -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Principal (New-ScheduledTaskPrincipal -UserId $local -LogonType ServiceAccount -RunLevel Limited) -Force -Description "Lleva a La Fábrica cómo va la IA de este PC y trae sus encargos. No lleva IA y solo habla con La Fábrica. Se quita con QUITAR.cmd, en $BASE." | Out-Null
     $a = New-ScheduledTaskAction -Execute $PY -Argument "-I -B -X utf8 `"$BASE\programa\nuestro\vigia.py`" `"$BASE`"$(if ($Prueba) { ' --prueba' })" -WorkingDirectory "$BASE\trabajo"
-    Pon-La-Suya $FAENA (New-ScheduledTask -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render o un juego. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE."); $script:CLAVE = $null
+    Pon-La-Suya $FAENA (New-ScheduledTask -Action $a -Settings (Sin-Limite) -Trigger (Al-Encender) -Description "Enciende la IA de este PC, que analiza vídeos para La Fábrica, y la aparta si hay un directo, un render, un juego o un programa de descargas. Se para con PARAR.cmd y se quita con QUITAR.cmd, en $BASE."); $script:CLAVE = $null
     New-Item $FICHERO -Force | Out-Null
     foreach ($x in @('DisplayName', 'Trabajo (IA local de La Fábrica)'), @('Publisher', 'La Fábrica'), @('InstallLocation', $BASE), @('UninstallString', "`"$BASE\QUITAR.cmd`""), @('Comments', 'Analiza vídeos con una IA dentro de este PC. Se para con PARAR.cmd, en su carpeta.')) { New-ItemProperty $FICHERO $x[0] -Value $x[1] -Force | Out-Null }
     foreach ($x in 'NoModify', 'NoRepair') { New-ItemProperty $FICHERO $x -Value 1 -PropertyType DWord -Force | Out-Null }
@@ -363,7 +364,7 @@ function Pon-Tareas {
 }
 function Todo {
     if (-not [Environment]::Is64BitProcess) { Para 'hace falta Windows de 64 bits' }
-    if (-not $Prueba -and -not (Get-CimInstance Win32_VideoController | Where-Object Name -match '4070')) { Para 'este archivo es para el PC de Casauno (el de la RTX 4070 SUPER) y este es otro. No he cambiado nada' }
+    if (-not $Prueba -and -not (Get-CimInstance Win32_VideoController | Where-Object Name -match 'RX 6600')) { Para 'este archivo es para el PC del casados (el de la RX 6600) y este es otro. No he cambiado nada' }
     if (-not (Test-Path "$SISTEMA\msvcp140.dll") -or -not (Test-Path "$SISTEMA\vcruntime140_1.dll")) { Para 'a este PC le falta una pieza de Windows (Visual C++ 2015-2022) que necesita el motor. No he cambiado nada. Díselo a Claude' }
     foreach ($n in $HUELLAS.Keys) { if (-not (Test-Path -LiteralPath "$AQUI\piezas\$n")) { Para "falta piezas\$n. Extrae la carpeta entera antes de abrir INSTALAR.cmd. No he cambiado nada" } }
     if (@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -match '\\ia-[a-z-]+\.ps1' }).Count) { Para 'hay abierta una ventana de la versión anterior. Ciérrala y ábreme otra vez' }
@@ -386,9 +387,8 @@ function Todo {
             Corre-Sistema "$SISTEMA\tar.exe" '-xf', $a, '-C', $d; Set-Content "$d.txt" $p[2]
         }
     }
-    Copy-Item "$BASE\programa\cudart\*.dll" "$BASE\programa\motor" -Force
     if (-not (Test-Path $PY) -or -not (Test-Path "$BASE\programa\motor\llama-server.exe")) { Para 'falta algún archivo del motor. Puede que el antivirus lo haya apartado: no lo toques y avisa a Claude' }
-    Di '4 de 6. El modelo. Son 33 GB: si ya está, solo tardo unos minutos en comprobarlo.' Cyan
+    Di '4 de 6. El modelo. Son unos 6 GB: si ya está, solo tardo unos minutos en comprobarlo.' Cyan
     foreach ($m in $MODELOS) { Baja "$H/$($m[0])" "$BASE\modelo\$(Split-Path $m[0] -Leaf)" $m[1] }
     Trae-Lo-Hecho; Da-Permisos; Cierra-Carpetas $enteras; Escribe-Ajustes $CERRADAS $puertos
     Di '5 de 6. Compruebo el encierro y la gráfica desde su usuario.' Cyan; Comprueba

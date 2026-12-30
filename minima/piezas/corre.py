@@ -27,7 +27,7 @@ QUE_HAGO, BASE, PRUEBA, CORTADA = sys.argv[1], Path(sys.argv[2]).resolve(), "--p
 MOTOR, MODELO, TRABAJO, NUESTRO = BASE / "programa/motor", BASE / "modelo", BASE / "trabajo", BASE / "programa/nuestro"
 SERVIDOR = MOTOR / ("llama-server.exe" if os.name == "nt" else "llama-server")
 SALE = TRABAJO / "sale.json"
-TANDA, TOPE_EXAMEN_S, CONTEXTO = 10, 45 * 60, 8192 if PRUEBA else 24576
+TANDA, TOPE_EXAMEN_S, CONTEXTO = 10, 45 * 60, 8192 if PRUEBA else 16384
 QUE = {"n": "normal", "q": "question", "b": "joke", "i": "insult", "g": "severe", "s": "spam", "a": "help"}
 HACE = {"n": 0, "q": 0, "b": 0, "i": 1, "s": 1, "g": 2, "a": 3}
 # Las mismas palabras que se le dieron a la IA que ya tiene la torre: si no, las notas no se pueden comparar.
@@ -62,7 +62,7 @@ def grafica() -> int:
     r = subprocess.run([str(SERVIDOR), "--list-devices"], cwd=str(TRABAJO), env=entorno(), capture_output=True, text=True, errors="replace", timeout=180)
     (TRABAJO / "grafica.txt").write_text(r.stdout + r.stderr, "utf-8")
     print(r.stdout, r.stderr, "código", r.returncode)
-    return 0 if r.returncode == 0 and "CUDA0" in r.stdout + r.stderr else 3
+    return 0 if r.returncode == 0 and "Vulkan0" in r.stdout + r.stderr else 3
 
 
 class IA:
@@ -76,9 +76,9 @@ class IA:
             if s.connect_ex(("127.0.0.1", self.puerto)) == 0:
                 raise SystemExit("El puerto 8080 ya lo usa otro programa. No arranco encima.")
         partes = sorted(x for x in MODELO.glob("*.gguf") if not x.name.startswith("mmproj"))
-        # --fit reparte solo entre la gráfica y la memoria, contando también los ojos, y deja 1,2 GB libres para Windows. La tabla grande se lee del disco según hace falta.
-        orden = [str(SERVIDOR), "-m", str(partes[0]), "--mmproj", str(next(MODELO.glob("mmproj*.gguf"))), "--host", "127.0.0.1", "--port", str(self.puerto), "-c", str(CONTEXTO), "-np", "1",
-                 "--fit", "on", "--fit-target", "1200", "--load-mode", "mmap", "--lazy-mode", "on", "--jinja", "--offline", "--no-ui"]
+        # --fit reparte solo entre la gráfica y la memoria, y deja 1 GB libre para Windows. Solo texto: los ojos no caben con margen en 8 GB.
+        orden = [str(SERVIDOR), "-m", str(partes[0]), "--host", "127.0.0.1", "--port", str(self.puerto), "-c", str(CONTEXTO), "-np", "1",
+                 "--fit", "on", "--fit-target", "1024", "--jinja", "--offline", "--no-ui"]
         self.log = open(TRABAJO / "servidor.log", "w", encoding="utf-8")
         t = time.time()
         if os.name == "nt":
@@ -223,6 +223,8 @@ def examen_fuentes(ia) -> dict:
 def tareas(ia) -> list:
     sale = []
     for t in json.loads((NUESTRO / "tareas.json").read_text("utf-8"))[:1 if PRUEBA else None]:
+        if t.get("fotos"):      # en este PC no hay ojos
+            continue
         n = len(ia.va)
         que = t["encargo"] if not t.get("fotos") else con_fotos(t["encargo"], [x["foto"] for x in fotos()])
         texto = ia.pide([{"role": "system", "content": t["sistema"]}, {"role": "user", "content": que}], t["tope"], t["temperatura"])
@@ -264,9 +266,9 @@ def nota(d) -> str:
 
 
 def escribe(ia, sistema, texto, temperatura) -> str:
-    """Pensándolo primero. Si se le va todo en pensar, otra vez y directo."""
+    """Directo: este modelo, pensando, se queda dando vueltas."""
     m = [{"role": "system", "content": sistema}, {"role": "user", "content": texto}]
-    return (ia.pide(m, 60 if PRUEBA else 7000, temperatura, tope=3600, piensa=True) or ia.pide(m, 60 if PRUEBA else 1500, temperatura, tope=1800)).strip()
+    return ia.pide(m, 60 if PRUEBA else 1500, temperatura, tope=1800).strip()
 
 
 # ---------- Comprobar por programa y dos jueces (igual que en el PC del casados) ----------
@@ -404,7 +406,7 @@ def avisa_dano(sitio, que):
 
 
 # ---------- Los encargos: un archivo con vídeos públicos de otros, para saber cómo lo hacen ----------
-MODELO_NOMBRE = "modelo pequeño de prueba" if PRUEBA else "Qwen4-35B-A3B UD-IQ4_XS, llama.cpp b13368"
+MODELO_NOMBRE = "modelo pequeño de prueba" if PRUEBA else "Qwen3.5-9B Q4_K_M, llama.cpp b13368"
 CABECERA, ENCARGOS = '{"formato":"encargo-ia-1",', BASE / "programa/encargos"
 LLEGADOS = TRABAJO / "encargos"      # los que van llegando, copiados por el vigía
 MOMENTOS = {"gancho": "the first sentence and how it hooks", "situacion": "who is there, where and what is normal", "norma": "a rule, a warning or a condition that the viewer is given", "tension": "a moment that raises the doubt or the danger",
@@ -1212,7 +1214,7 @@ def examen() -> int:
         if d["sin_clave"] != 401:
             raise SystemExit(f"Ha contestado sin clave ({d['sin_clave']}). No sigo.")
         ia.recuerda("examen-apuntes.json")
-        for nombre, hace in (("tareas", tareas), ("ojos", ojos), ("fuentes", examen_fuentes), ("comentarios", examen_comentarios)):      # lo que más se quiere ver, primero
+        for nombre, hace in (("tareas", tareas), ("fuentes", examen_fuentes)):      # lo que más se quiere ver, primero
             d[nombre] = hace(ia)
             guarda(d)
         v = [x[3] for x in ia.va if x[3]]

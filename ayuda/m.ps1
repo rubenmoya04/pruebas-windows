@@ -1,5 +1,5 @@
 ﻿. .\ayuda\f.ps1; $faena = 'IaGrande trabajo'; $menda = 'IaGrande mensajero'
-$b = @('C:\IaGrande', 'D:\IaGrande' | ? { Test-Path $_ })[0]; if (-not $b) { $b = 'D:\IaGrande' }; $T = "$b\trabajo"; $llavero = "$b\buzon\llave\llave.txt"
+$b = 'C:\prueba\IaGrande'; $T = "$b\trabajo"; $llavero = "$b\buzon\llave\llave.txt"
 $cl = ConvertTo-SecureString 'Aa1!prueba-de-usar-y-tirar' -AsPlainText -Force; $ella = New-Object pscredential '.\vecina', $cl      # una cuenta normal, como la de la dueña del PC
 function Vecina([string]$que, [string]$orden, [int]$seg = 90) {      # entra con su cuenta y su escritorio, y hace algo
     $o = "C:\foto\ls\$que.txt"; Remove-Item $o -ea 0; "@echo off`r`n(`r`n$orden`r`necho perfil %USERPROFILE%`r`n) > $o 2>&1`r`necho fin>> $o" | sc "C:\foto\ls\$que.cmd" -Encoding ascii
