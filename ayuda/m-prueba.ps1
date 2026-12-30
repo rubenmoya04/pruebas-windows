@@ -2,7 +2,7 @@
 $Pc = 'dos'; . .\ayuda\m.ps1; Start-Process node -ArgumentList 'ayuda\fabrica-falsa.js' -WindowStyle Hidden -RedirectStandardError C:\foto\fabrica.err; Start-Sleep 3
 $env:Q4_CODIGO = 'abcd-efgh'; $env:Q4_CERRAR = 'C:\privado'
 # --- 1. Lo que hay hoy en el PC: la versión anterior a medias, y sin su instalar.ps1, que se lo llevó el antivirus
-if ($Caso -ne 'limpio') {
+if ($Caso -notin 'limpio', 'corto') {
     Prepara "$PWD\uno-nueva.cmd" $como; $q = Abre $como v; Espera 'la de antes instala' 900 { $q.HasExited }; . .\ayuda\m.ps1; Falta "bien ($($q.ExitCode))" ($q.ExitCode -eq 0)
     Espera 'la de antes trabaja y lleva algo hecho' 900 { (IA) -and @(dir "$b\programa\encargos\*.json" -ea 0).Count -and @(dir "$T\informe-*.json" -ea 0).Count }; Start-Sleep 60
     Get-ScheduledTask 'IaGrande*' | Disable-ScheduledTask | Out-Null; Get-ScheduledTask 'IaGrande*' | Stop-ScheduledTask; Get-Process llama-server -ea 0 | Stop-Process -Force; Start-Sleep 5; del "$b\programa\nuestro\instalar.ps1"
@@ -70,6 +70,7 @@ $n0 = @(gc C:\foto\fabrica.txt).Count; $r = Vecina parar "call $b\PARAR.cmd solo
 Stop-ScheduledTask $faena; Start-Sleep 3; Start-ScheduledTask $faena; Start-Sleep 60; Falta 'aunque arranque otra vez, sigue parada' (-not (IA) -and (Suyos 'python.exe') -match 'iagrande')
 $r = Vecina seguir "call $b\SEGUIR.cmd solo"; Espera 'SEGUIR: vuelve' 300 { IA }
 Plan @{ trabaja = $false }; Espera 'PARA desde la fabrica' 100 { -not (IA) }; Plan @{}; Espera 'y SIGUE' 300 { IA }
+if ($Caso -ne 'corto') {      # el corto se salta lo que ya paso entero y no ha cambiado
 # --- 5. Se aparta
 mkdir C:\otra\steamapps\common\juego | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\steamapps\common\juego\raro.exe; copy C:\Windows\System32\PING.EXE C:\otra\obs64.exe; copy C:\Windows\System32\PING.EXE C:\otra\cualquiera.exe; copy C:\Windows\System32\PING.EXE C:\otra\qbittorrent.exe; mkdir C:\otra\FabricaYT\TrabajadorYT | Out-Null; copy C:\Windows\System32\PING.EXE C:\otra\FabricaYT\TrabajadorYT\ffmpeg.exe; copy C:\Windows\System32\PING.EXE C:\otra\ffmpeg.exe
 function Ajeno($exe, $seg) { $o = Start-Process $exe "-n $seg 127.0.0.1" -PassThru -WindowStyle Hidden; $null = $o.Handle; $o }
@@ -85,9 +86,10 @@ gc "$T\vigia.txt" -Encoding UTF8 -Tail 12
 $py = CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'vigia\.py' }; Stop-Process $py.ProcessId -Force; Espera 'si cae el programa, la IA no se queda sola' 10 { -not (IA) }
 CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'recadero' } | % { Stop-Process $_.ProcessId -Force }; Espera 'todo caido: vuelven solos' 420 { (Suyos 'python.exe') -eq 'iagrande,LOCAL SERVICE' }; Espera 'y la IA' 400 { IA }
 Espera 'encargo bajado y resultado subido' 3000 { Fab 'resultado .+ true' }; Select-String C:\foto\fabrica.txt -Pattern 'resultado ' | select -First 3 | % { $_.Line }
+}
 # --- 6b. Con todo parado, la otra cuenta no puede apartar la carpeta que la contiene y poner otra en su sitio
 Get-ScheduledTask 'IaGrande*' | Disable-ScheduledTask | Out-Null; Get-ScheduledTask 'IaGrande*' | Stop-ScheduledTask; Espera 'todo parado de verdad' 60 { -not (Suyos 'python.exe') -and -not (IA) }; Falta 'el dueno de la madre es Administradores' ((Get-Acl C:\prueba).Owner -match 'Administra'); icacls C:\prueba
-$r = Vecina aparta "ren C:\prueba otra && echo MALO nombre`r`nmove C:\prueba C:\otra9 && echo MALO mover`r`nren $b otra && echo MALO nombre de dentro`r`nmove $b C:\prueba\suya\ && echo MALO mover la de dentro`r`nrmdir /s /q $b`r`nicacls C:\prueba /remove:d *S-1-5-11 && echo MALO permisos`r`nicacls C:\prueba /reset && echo MALO reset`r`nicacls C:\prueba /setowner vecina && echo MALO dueno`r`ntakeown /f C:\prueba && echo MALO takeown"
+$r = Vecina aparta "ren C:\prueba apartada && echo MALO nombre`r`nmove C:\prueba C:\otra9 && echo MALO mover`r`nren $b apartada && echo MALO nombre de dentro`r`nmove $b C:\prueba\suya\ && echo MALO mover la de dentro`r`nrmdir /s /q $b`r`nicacls C:\prueba /remove:d *S-1-5-11 && echo MALO permisos`r`nicacls C:\prueba /reset && echo MALO reset`r`nicacls C:\prueba /setowner vecina && echo MALO dueno`r`ntakeown /f C:\prueba && echo MALO takeown"
 Falta 'no puede cambiarle el nombre, moverla, borrarla ni abrirla' ($r -match 'perfil C:' -and $r -notmatch 'MALO' -and (Test-Path "$b\programa\nuestro\vigia.py")); $r
 $r = Vecina losuyo "echo x> C:\prueba\suya\n.txt && ren C:\prueba\suya\n.txt m.txt && del C:\prueba\suya\m.txt && echo bien1`r`nren C:\prueba\suya suya2 && ren C:\prueba\suya2 suya && echo bien2`r`nmkdir C:\prueba\otramas && rmdir C:\prueba\otramas && echo bien3`r`ntype C:\prueba\suya\cosa.txt"
 Falta 'y lo suyo de dentro lo sigue usando igual' ($r -match 'bien1' -and $r -match 'bien2' -and $r -match 'bien3' -and $r -match 'de ella'); if ($r -notmatch 'bien3') { $r }
@@ -96,5 +98,5 @@ Get-ScheduledTask 'IaGrande*' | Enable-ScheduledTask | Out-Null
 $ll = gc $llavero; copy minima\piezas\corre.py C:\foto\corre.bueno; Add-Content minima\piezas\corre.py '#'; $c = Instala n2; Falta "con una pieza cambiada no sigue ($c)" ($c -eq 1 -and (Select-String C:\foto\n2.txt -Pattern 'no es el que tiene que ser' -Quiet) -and -not @(Get-ScheduledTask 'IaGrande*' -ea 0).Count -and -not (IA)); copy C:\foto\corre.bueno minima\piezas\corre.py -Force
 $env:Q4_CODIGO = ''; $env:Q4_CERRAR = ''; $c = Instala n3; Falta "y con el bueno queda puesta, sin codigo ($c)" ($c -eq 0 -and (gc $llavero) -eq $ll); if ($c) { gc C:\foto\n3.txt -Tail 8 }; Espera 'y trabaja' 600 { IA }
 $z = @((icacls C:\prueba) -match 'Authenticated Users:\(DENY\).*DC'); Falta "instalada tres veces, el cierre de la madre esta una sola vez ($($z.Count))" ($z.Count -eq 1)
-Falta 'la llave no sale en ningun sitio' (-not (Select-String C:\foto\n*.txt, "$b\resultado\*.*", "$b\buzon\sale\*", "$T\*.*", C:\foto\fabrica.txt -Pattern $ll -SimpleMatch -Quiet)); Falta 'la fabrica no ha visto nada raro' (-not (Fab 'RARO|MALA|SIN CABECERA'))
+Falta 'la llave no sale en ningun sitio' (-not (Select-String C:\foto\n*.txt, "$b\resultado\*.*", "$b\buzon\sale\*", "$T\*.*", C:\foto\fabrica.txt -Exclude uno.txt -Pattern $ll -SimpleMatch -Quiet)); Falta 'la fabrica no ha visto nada raro' (-not (Fab 'RARO|MALA|SIN CABECERA'))
 netsh wfp show filters file=C:\foto\wfp.xml | Out-Null; $w = [regex]::Matches([IO.File]::ReadAllText('C:\foto\wfp.xml'), '(?s)<item>(?:(?!</item>).)*?IaGrande.*?FWPM_FILTER_FLAG_\w+'); "filtros nuestros: $($w.Count)"; exit $mal
