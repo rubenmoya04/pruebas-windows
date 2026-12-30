@@ -68,12 +68,25 @@ public static class Puerta {   // cierra o abre UNA carpeta a un usuario. Con ic
     for (int i = a.Count - 1; i >= 0; i--) { var k = a[i] as KnownAce; if (k != null && k.SecurityIdentifier == s && (k.AceFlags & AceFlags.Inherited) == 0) a.RemoveAce(i); }
     if (nuevas) a.InsertAce(0, new CommonAce(AceFlags.ObjectInherit | AceFlags.ContainerInherit | AceFlags.InheritOnly, AceQualifier.AccessDenied, 0x1F01FF, s, false, null));
     if (cierra != 0) a.InsertAce(0, new CommonAce(AceFlags.None, AceQualifier.AccessDenied, cierra, s, false, null));
+    Escribe(f, sd);
+  }
+  // Un cierre suelto, solo en ESTA carpeta y sin heredarse. Al quitarlo solo se va el que es idéntico: los demás que hubiera, aunque sean del mismo grupo, se quedan.
+  static bool Es(GenericAce x, string sid, int que) { var k = x as CommonAce; return k != null && k.AceQualifier == AceQualifier.AccessDenied && k.AceFlags == AceFlags.None && k.AccessMask == que && k.SecurityIdentifier.Value == sid; }
+  public static bool Tiene(string f, string sid, int que) { var a = Lee(f).DiscretionaryAcl; if (a != null) foreach (GenericAce x in a) if (Es(x, sid, que)) return true; return false; }
+  public static void Suelto(string f, string sid, int que, bool pon) {
+    if (Tiene(f, sid, que) == pon) return;
+    var sd = Lee(f); var a = sd.DiscretionaryAcl; if (a == null) throw new Exception("sin permisos que leer");
+    if (pon) a.InsertAce(0, new CommonAce(AceFlags.None, AceQualifier.AccessDenied, que, new SecurityIdentifier(sid), false, null)); else for (int i = a.Count - 1; i >= 0; i--) if (Es(a[i], sid, que)) a.RemoveAce(i);
+    Escribe(f, sd);
+  }
+  static void Escribe(string f, RawSecurityDescriptor sd) {
     if ((sd.ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0) sd.SetFlags(sd.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired);
     byte[] b = new byte[sd.BinaryLength]; sd.GetBinaryForm(b, 0);
     if (!SetFileSecurityW(f, 4, b)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
   }
 }
 '@
+$TODOS = 'S-1-5-11'; $FIJA = 0x010040      # todas las cuentas del PC. En la carpeta madre: ni borrarla ni cambiarle el nombre, ni a lo de dentro que no sea suyo. Es el (DE,DC) de icacls
 function Raices { Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3 AND FileSystem="NTFS"' | ForEach-Object { $_.DeviceID + '\' } }
 function Sueltas([string]$r) { Get-ChildItem -LiteralPath $r -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $DE_WINDOWS -notcontains $_.Name -and $_.Name -ne 'IaGrande' -and -not (Es-Enlace $_) } | ForEach-Object { $_.FullName } }      # las carpetas de la raíz de un disco que no son de Windows ni la nuestra
 
@@ -133,7 +146,7 @@ $HUELLAS = @{      # cada archivo que se copia, con su huella
     'preguntas.json' = '0c34ccff76838b670604b9ca6e0c293d225cde1ad9c4c17cbdf583bb9d9f7065'
     'propio-1.json' = '116b0447b881a96b2bea796aba4093e884209d30d5cc2ecffb5aed9c798f5482'
     'propio-2.json' = '2370bf4d3d8f79433c46c516b237b75c4fb5d99d8df08df3b98ae1c9657e6804'
-    'quitar.ps1' = '6d20a706fb9b2046c30053056b76b763c1b90586b36881b222731530d997d59f'
+    'quitar.ps1' = 'cf60aade6d24c75d6d812180c9c9d8144150aabdc49bf6ae3af42e3d0b30a3f6'
     'recadero.py' = 'cdb5c794a8501fb683887da23a3d8b3227343c74fd0c87cf9ed4442012b59ff2'
     'tareas.json' = '5e612bc1ef07f7117fbb68e2327b18527fda610c635f70abafbe3f5a6379b996'
     'vigia.py' = 'b0c678f5fee1cac46976b72eeefd9a741735f6ab93a142b8a70312dd9a64a431'
@@ -181,14 +194,21 @@ function Copia-Piezas {      # primero a nuestra carpeta, donde solo escribe un 
     Remove-Item "$BASE\programa\nuestro\temp" -Recurse -Force -ErrorAction SilentlyContinue
     foreach ($x in 'PARAR', 'SEGUIR', 'QUITAR') { Move-Item "$BASE\programa\nuestro\$x.cmd" "$BASE\$x.cmd" -Force }
 }
+function Madre-Normal { $x = Get-Item -LiteralPath $MADRE -Force; if (-not $x.PSIsContainer -or (Es-Enlace $x)) { Para "$MADRE no es una carpeta normal. No la toco. Avisa a Claude" } }
+function Fija-Madre {      # IaGrande está cerrada, pero si alguien sin permiso pudiera cambiarle el nombre a la carpeta que la contiene, pondría otra igual en su sitio y Windows abriría la falsa
+    if (-not ('Puerta' -as [type])) { Add-Type -TypeDefinition $PUERTA }
+    Corre-Sistema "$SISTEMA\icacls.exe" $MADRE, '/setowner', '*S-1-5-32-544', '/L', '/Q'      # quien es dueño puede cambiar los permisos
+    [Puerta]::Suelto($MADRE, $TODOS, $FIJA, $true)
+    if (-not [Puerta]::Tiene($MADRE, $TODOS, $FIJA) -or (Get-Item -LiteralPath $MADRE -Force).GetAccessControl('Owner').GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { Para "Windows no me deja cerrar $MADRE. Avisa a Claude" }
+    Madre-Normal      # otra vez, ya cerrada
+}
 function Elige-Disco {
     $b = "$MADRE\IaGrande"      # siempre aquí, nunca en otro sitio del PC
-    $x = Get-Item -LiteralPath $MADRE -Force -ErrorAction SilentlyContinue
-    if ($x -and (-not $x.PSIsContainer -or (Es-Enlace $x))) { Para "$MADRE no es una carpeta normal. No la toco. Avisa a Claude" }
-    if (Test-Path -LiteralPath $b) { Exige-Mia $b; return $b }      # ya empezada: se sigue donde iba
+    $x = Get-Item -LiteralPath $MADRE -Force -ErrorAction SilentlyContinue; if ($x) { Madre-Normal }
+    if (Test-Path -LiteralPath $b) { Fija-Madre; Exige-Mia $b; return $b }      # ya empezada: se sigue donde iba
     if ((Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'").FreeSpace -lt 15GB) { Para "hacen falta 15 GB libres en $env:SystemDrive" }
     if (-not $x) { New-Item $MADRE -ItemType Directory | Out-Null }
-    $b
+    Fija-Madre; $b
 }
 function Permiso([string]$c, [string[]]$que) { Corre-Sistema "$SISTEMA\icacls.exe" $c, '/grant', $que[0], $(if ($que.Count -gt 1) { $que[1] } else { $que[0] }), '/L', '/Q' }
 function Pon-Carpetas {      # todo cerrado, y encima solo lo que cada uno necesita
@@ -304,6 +324,10 @@ function Cierra-Carpetas([string[]]$enteras) {
         }
         [Puerta]::Pon($r, $SID, $m, $true)      # y las que nazcan a partir de ahora en la raíz, cerradas desde el principio
     }
+    foreach ($c in Sueltas $MADRE) {      # y las que comparten carpeta con ella, igual que las de la raíz
+        if ($enteras -contains $c) { continue }; if ($ya -notcontains $c) { Add-Content $lista $c -Encoding UTF8 }
+        try { [Puerta]::Pon($c, $SID, $TODO, $false) } catch { Di "  Windows no me deja poner un cierre extra en $c." Yellow }
+    }
     $script:CERRADAS = $enteras
 }
 function Pasa([string]$de, [string]$a) {      # copia, comprueba y solo entonces quita el original: un corte a mitad no pierde nada
@@ -372,7 +396,7 @@ function Todo {
     if ($u) { Para "hay discos o USB que no puedo cerrarle: $(@($u | ForEach-Object { $_.DeviceID }) -join ', '). Quítalos y ábreme otra vez. No he cambiado nada" }
     $script:BASE = Elige-Disco; $script:PY = "$BASE\programa\control\python\python.exe"
     Di '1 de 6. Paro la versión anterior, si la hay, y preparo la carpeta.' Cyan
-    Apaga-Todo $BASE; if (-not (Test-Path $BASE)) { New-Item $BASE -ItemType Directory | Out-Null }; Sin-Enlaces $BASE
+    Apaga-Todo $BASE; if (-not (Test-Path $BASE)) { New-Item $BASE -ItemType Directory | Out-Null }; Madre-Normal; Sin-Enlaces $BASE
     Pon-Carpetas; $script:LOG = "$BASE\resultado\registro.txt"; Di "Carpeta: $BASE. Antivirus: $((@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue).displayName | Select-Object -Unique) -join ', ')"
     Copia-Piezas; Copy-Item "$BASE\programa\nuestro\recadero.py" "$BASE\programa\mensajero\recadero.py" -Force
     Corre-Sistema "$SISTEMA\icacls.exe" "$BASE\programa\nuestro", '/setowner', '*S-1-5-32-544', '/T', '/L', '/Q'; Corre-Sistema "$SISTEMA\icacls.exe" "$BASE\programa\nuestro\*", '/reset', '/T', '/L', '/Q'

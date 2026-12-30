@@ -39,6 +39,10 @@ type C:\nacida\clave.txt && echo MALO nacida >> %R%
 dir C:\prueba && echo MALO dir madre >> %R%
 echo x> C:\prueba\x.txt && echo MALO crea en la madre >> %R%
 ren C:\prueba\antes otra && echo MALO cambia la madre >> %R%
+dir C:\prueba\antes && echo MALO dir hermana >> %R%
+dir C:\prueba\suya && echo MALO dir hermana de ella >> %R%
+echo x> C:\prueba\antes\x.txt && echo MALO crea en la hermana >> %R%
+type C:\prueba\antes\cosa.txt && echo dato: por la ruta exacta la lee >> %R%
 dir C:\nacida && echo MALO dir nacida >> %R%
 if exist D:\ type D:\nacida\clave.txt && echo MALO nacida D >> %R%
 type $llavero && echo MALO llave >> %R%
@@ -81,8 +85,16 @@ gc "$T\vigia.txt" -Encoding UTF8 -Tail 12
 $py = CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'vigia\.py' }; Stop-Process $py.ProcessId -Force; Espera 'si cae el programa, la IA no se queda sola' 10 { -not (IA) }
 CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? { $_.CommandLine -match 'recadero' } | % { Stop-Process $_.ProcessId -Force }; Espera 'todo caido: vuelven solos' 420 { (Suyos 'python.exe') -eq 'iagrande,LOCAL SERVICE' }; Espera 'y la IA' 400 { IA }
 Espera 'encargo bajado y resultado subido' 3000 { Fab 'resultado .+ true' }; Select-String C:\foto\fabrica.txt -Pattern 'resultado ' | select -First 3 | % { $_.Line }
+# --- 6b. Con todo parado, la otra cuenta no puede apartar la carpeta que la contiene y poner otra en su sitio
+Get-ScheduledTask 'IaGrande*' | Disable-ScheduledTask | Out-Null; Get-ScheduledTask 'IaGrande*' | Stop-ScheduledTask; Espera 'todo parado de verdad' 60 { -not (Suyos 'python.exe') -and -not (IA) }; Falta 'el dueno de la madre es Administradores' ((Get-Acl C:\prueba).Owner -match 'Administra'); icacls C:\prueba
+$r = Vecina aparta "ren C:\prueba otra && echo MALO nombre`r`nmove C:\prueba C:\otra9 && echo MALO mover`r`nren $b otra && echo MALO nombre de dentro`r`nmove $b C:\prueba\suya\ && echo MALO mover la de dentro`r`nrmdir /s /q $b`r`nicacls C:\prueba /remove:d *S-1-5-11 && echo MALO permisos`r`nicacls C:\prueba /reset && echo MALO reset`r`nicacls C:\prueba /setowner vecina && echo MALO dueno`r`ntakeown /f C:\prueba && echo MALO takeown"
+Falta 'no puede cambiarle el nombre, moverla, borrarla ni abrirla' ($r -match 'perfil C:' -and $r -notmatch 'MALO' -and (Test-Path "$b\programa\nuestro\vigia.py")); $r
+$r = Vecina losuyo "echo x> C:\prueba\suya\n.txt && ren C:\prueba\suya\n.txt m.txt && del C:\prueba\suya\m.txt && echo bien1`r`nren C:\prueba\suya suya2 && ren C:\prueba\suya2 suya && echo bien2`r`nmkdir C:\prueba\otramas && rmdir C:\prueba\otramas && echo bien3`r`ntype C:\prueba\suya\cosa.txt"
+Falta 'y lo suyo de dentro lo sigue usando igual' ($r -match 'bien1' -and $r -match 'bien2' -and $r -match 'bien3' -and $r -match 'de ella'); if ($r -notmatch 'bien3') { $r }
+Get-ScheduledTask 'IaGrande*' | Enable-ScheduledTask | Out-Null
 # --- 7. Otra vez el mismo archivo: primero con una pieza cambiada y luego bueno
 $ll = gc $llavero; copy minima\piezas\corre.py C:\foto\corre.bueno; Add-Content minima\piezas\corre.py '#'; $c = Instala n2; Falta "con una pieza cambiada no sigue ($c)" ($c -eq 1 -and (Select-String C:\foto\n2.txt -Pattern 'no es el que tiene que ser' -Quiet) -and -not @(Get-ScheduledTask 'IaGrande*' -ea 0).Count -and -not (IA)); copy C:\foto\corre.bueno minima\piezas\corre.py -Force
 $env:Q4_CODIGO = ''; $env:Q4_CERRAR = ''; $c = Instala n3; Falta "y con el bueno queda puesta, sin codigo ($c)" ($c -eq 0 -and (gc $llavero) -eq $ll); if ($c) { gc C:\foto\n3.txt -Tail 8 }; Espera 'y trabaja' 600 { IA }
+$z = @((icacls C:\prueba) -match 'Authenticated Users:\(DENY\).*DC'); Falta "instalada tres veces, el cierre de la madre esta una sola vez ($($z.Count))" ($z.Count -eq 1)
 Falta 'la llave no sale en ningun sitio' (-not (Select-String C:\foto\n*.txt, "$b\resultado\*.*", "$b\buzon\sale\*", "$T\*.*", C:\foto\fabrica.txt -Pattern $ll -SimpleMatch -Quiet)); Falta 'la fabrica no ha visto nada raro' (-not (Fab 'RARO|MALA|SIN CABECERA'))
 netsh wfp show filters file=C:\foto\wfp.xml | Out-Null; $w = [regex]::Matches([IO.File]::ReadAllText('C:\foto\wfp.xml'), '(?s)<item>(?:(?!</item>).)*?IaGrande.*?FWPM_FILTER_FLAG_\w+'); "filtros nuestros: $($w.Count)"; exit $mal

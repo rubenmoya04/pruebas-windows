@@ -65,12 +65,25 @@ public static class Puerta {   // cierra o abre UNA carpeta a un usuario. Con ic
     for (int i = a.Count - 1; i >= 0; i--) { var k = a[i] as KnownAce; if (k != null && k.SecurityIdentifier == s && (k.AceFlags & AceFlags.Inherited) == 0) a.RemoveAce(i); }
     if (nuevas) a.InsertAce(0, new CommonAce(AceFlags.ObjectInherit | AceFlags.ContainerInherit | AceFlags.InheritOnly, AceQualifier.AccessDenied, 0x1F01FF, s, false, null));
     if (cierra != 0) a.InsertAce(0, new CommonAce(AceFlags.None, AceQualifier.AccessDenied, cierra, s, false, null));
+    Escribe(f, sd);
+  }
+  // Un cierre suelto, solo en ESTA carpeta y sin heredarse. Al quitarlo solo se va el que es idéntico: los demás que hubiera, aunque sean del mismo grupo, se quedan.
+  static bool Es(GenericAce x, string sid, int que) { var k = x as CommonAce; return k != null && k.AceQualifier == AceQualifier.AccessDenied && k.AceFlags == AceFlags.None && k.AccessMask == que && k.SecurityIdentifier.Value == sid; }
+  public static bool Tiene(string f, string sid, int que) { var a = Lee(f).DiscretionaryAcl; if (a != null) foreach (GenericAce x in a) if (Es(x, sid, que)) return true; return false; }
+  public static void Suelto(string f, string sid, int que, bool pon) {
+    if (Tiene(f, sid, que) == pon) return;
+    var sd = Lee(f); var a = sd.DiscretionaryAcl; if (a == null) throw new Exception("sin permisos que leer");
+    if (pon) a.InsertAce(0, new CommonAce(AceFlags.None, AceQualifier.AccessDenied, que, new SecurityIdentifier(sid), false, null)); else for (int i = a.Count - 1; i >= 0; i--) if (Es(a[i], sid, que)) a.RemoveAce(i);
+    Escribe(f, sd);
+  }
+  static void Escribe(string f, RawSecurityDescriptor sd) {
     if ((sd.ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0) sd.SetFlags(sd.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired);
     byte[] b = new byte[sd.BinaryLength]; sd.GetBinaryForm(b, 0);
     if (!SetFileSecurityW(f, 4, b)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
   }
 }
 '@
+$TODOS = 'S-1-5-11'; $FIJA = 0x010040      # todas las cuentas del PC. En la carpeta madre: ni borrarla ni cambiarle el nombre, ni a lo de dentro que no sea suyo. Es el (DE,DC) de icacls
 function Raices { Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3 AND FileSystem="NTFS"' | ForEach-Object { $_.DeviceID + '\' } }
 function Sueltas([string]$r) { Get-ChildItem -LiteralPath $r -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $DE_WINDOWS -notcontains $_.Name -and $_.Name -ne 'IaGrande' -and -not (Es-Enlace $_) } | ForEach-Object { $_.FullName } }      # las carpetas de la raíz de un disco que no son de Windows ni la nuestra
 
@@ -126,6 +139,7 @@ function Es-Mia([string]$b) {      # la carpeta solo se borra si la hizo un admi
     if (-not $x -or -not $x.PSIsContainer -or (Es-Enlace $x) -or $x.GetAccessControl('Owner').GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') { return $false }
     [bool](Test-Path -LiteralPath "$b\programa") -or [bool](Test-Path -LiteralPath "$b\buzon") -or [bool](Test-Path -LiteralPath "$b\trabajo")
 }
+function Madre-Normal { $x = Get-Item -LiteralPath $MADRE -Force -ErrorAction SilentlyContinue; [bool]($x -and $x.PSIsContainer -and -not (Es-Enlace $x)) }
 function Quita-Permisos {
     if (-not $SID) { return }; $enteras = @()
     foreach ($b in $CARPETAS) { if (Test-Path "$b\resultado\permisos.txt") { $enteras += @(Get-Content "$b\resultado\permisos.txt" -Encoding UTF8 | Where-Object { $_ -and $_[0] -eq '*' } | ForEach-Object { $_.Substring(1) }) } }
@@ -138,6 +152,7 @@ function Quita-Permisos {
     } }
         foreach ($f in Get-ChildItem -LiteralPath $r -File -Force -ErrorAction SilentlyContinue) { try { if ([Puerta]::Heredado($f.FullName, $SID)) { Corre-Sistema "$SISTEMA\icacls.exe" $f.FullName, '/remove:d', "*$SID", '/Q' } } catch { } }      # hay archivos de Windows, como el de paginación, que nadie puede abrir
     }
+    if (Madre-Normal) { foreach ($c in @(Sueltas $MADRE)) { Intenta "los permisos de $c" { [Puerta]::Pon($c, $SID, 0, $false) } } }      # las que comparten carpeta con ella
 }
 function Quita-Usuario {
     if (-not $SID) { return }
@@ -167,6 +182,7 @@ Intenta 'los permisos' { Add-Type -TypeDefinition $PUERTA; Quita-Permisos }
 Intenta 'el cierre de la red' { Get-NetFirewallRule -DisplayName $REGLA -ErrorAction SilentlyContinue | Remove-NetFirewallRule; Add-Type -TypeDefinition $WFP; [Cierre]::Quita() }
 Intenta 'el usuario' { Quita-Usuario }
 foreach ($b in $CARPETAS) { Intenta "la carpeta $b" { Quita-Carpeta $b } }
+if (Madre-Normal) { Intenta "el cierre de $MADRE" { [Puerta]::Suelto($MADRE, $TODOS, $FIJA, $false) } }      # lo último, y solo el nuestro. El dueño se queda en Administradores
 Remove-Item $FICHERO -Force -ErrorAction SilentlyContinue
 if ($NO.Count) { Write-Host "`nQueda algo sin quitar: $($NO -join '; '). Reinicia y ábreme otra vez, o avisa a Claude." -ForegroundColor Red } else { Write-Host 'Quitado todo: usuario, tareas, red, permisos y carpeta.' -ForegroundColor Green }
 if (-not $Prueba) { Read-Host 'Pulsa Intro para cerrar' | Out-Null }

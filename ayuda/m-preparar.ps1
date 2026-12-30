@@ -12,6 +12,10 @@ openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -ex
 Pop-Location; Add-Content C:\Windows\System32\drivers\etc\hosts "`r`n127.0.0.1 $n"; Plan @{}; '' | sc C:\foto\fabrica.txt; '' | sc C:\foto\ls\r.txt
 New-LocalUser vecina -Password $cl | Out-Null; Add-LocalGroupMember -SID S-1-5-32-545 -Member vecina -ea 0; icacls C:\foto\ls /grant '*S-1-5-32-545:(OI)(CI)M' /Q
 Vecina primera "echo es de ella> `"%USERPROFILE%\Desktop\suyo.txt`"`r`nmkdir `"%LOCALAPPDATA%\FabricaPC2\dentro`"`r`necho secreto> `"%LOCALAPPDATA%\FabricaPC2\dentro\clave.txt`""; Entra-Bien 'antes de nada'
-mkdir C:\prueba\antes | Out-Null; 'de antes' | sc C:\prueba\antes\cosa.txt; Raiz C:\prueba | sc C:\foto\madre.txt      # la carpeta de siempre, con algo de antes dentro
+# la carpeta que contiene a la IA la hizo antes la otra cuenta, con los permisos que Windows 11 da en la raíz (los de un servidor son otros), y ya llevaba otro cierre del mismo grupo
+Vecina suya "mkdir C:\prueba\suya`r`necho de ella> C:\prueba\suya\cosa.txt" | Out-Null; Falta 'la hizo ella' ((Get-Acl C:\prueba).Owner -match 'vecina')
+icacls C:\prueba /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' '*S-1-5-11:(OI)(CI)M' /Q; icacls C:\prueba /deny '*S-1-5-11:(WEA)' /Q
+$r = Vecina nombre0 "ren C:\prueba otra && ren C:\otra prueba && echo podia"; Falta 'sin instalar nada, ella si puede cambiarle el nombre (el fallo que se arregla)' ($r -match 'podia'); if ($r -notmatch 'podia') { $r; icacls C:\prueba }
+mkdir C:\prueba\antes | Out-Null; 'de antes' | sc C:\prueba\antes\cosa.txt; foreach ($x in 'antes', 'suya') { Raiz "C:\prueba\$x" | sc "C:\foto\hermana-$x.txt" }; Raiz C:\prueba | sc C:\foto\madre.txt      # la carpeta de siempre, con algo de antes dentro
 mkdir C:\privado\dentro | Out-Null; 'secreto' | sc C:\privado\dentro\clave.txt
 if (Test-Path D:\) { Raiz D:\ | sc C:\foto\raiz-D.txt }; Raiz C:\ | sc C:\foto\raiz-C.txt; icacls C:\Users\vecina\AppData\Local\FabricaPC2\dentro\clave.txt | sc C:\foto\suya.txt; Get-CimInstance Win32_LogicalDisk | ft DeviceID, DriveType, FileSystem, FreeSpace; exit $mal
